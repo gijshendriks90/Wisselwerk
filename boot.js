@@ -37,6 +37,9 @@ function errText(e){
   const m = String((e && (e.message || e.error_description)) || e || '');
   if(/not authori[sz]ed/i.test(m)) return 'Dit adres kan nog geen inlogmail krijgen. De e-mail van de app is nog niet ingesteld (zie de handleiding).';
   if(/rate limit|too many|security purposes/i.test(m)) return 'Er zijn net te veel mails verstuurd. Wacht een minuut en probeer het opnieuw.';
+  if(/invalid login credentials/i.test(m)) return 'E-mailadres of wachtwoord klopt niet. Nog geen wachtwoord? Log in met een code en stel er daarna een in.';
+  if(/weak|password should|at least/i.test(m)) return 'Kies een sterker wachtwoord: minstens 8 tekens.';
+  if(/different from the old/i.test(m)) return 'Dit is al je wachtwoord.';
   if(/expired|invalid|otp/i.test(m)) return 'Deze code klopt niet of is verlopen. Vraag een nieuwe aan.';
   if(/fetch|network|failed to/i.test(m)) return 'Geen verbinding. Controleer je internet en probeer het opnieuw.';
   return 'Dat ging mis: ' + m;
@@ -48,14 +51,19 @@ function fail(form, msg){
 }
 function busy(form){ const b = form.querySelector('button'); if(b) b.disabled = true; const err = form.querySelector('.g-err'); if(err) err.textContent = ''; }
 
-function showLogin(msg){
-  screen(`<p class="g-sub">Log in met je e-mailadres. Je krijgt een mail met een inlogcode.</p>
-    <form id="g-login" novalidate>
+function showLogin(msg, mode){
+  mode = mode || (lsGet('ww-has-pw', '') === '1' ? 'pw' : 'code');
+  const pw = mode === 'pw';
+  screen(`<p class="g-sub">${pw ? 'Log in met je e-mailadres en wachtwoord.' : 'Log in met je e-mailadres. Je krijgt een mail met een inlogcode.'}</p>
+    <form id="g-login" data-mode="${mode}" novalidate>
       <label for="g-email">E-mailadres</label>
-      <input id="g-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" value="${escH(lsGet('ww-last-email',''))}" data-focus required>
+      <input id="g-email" type="email" autocomplete="${pw ? 'username' : 'email'}" inputmode="email" autocapitalize="off" spellcheck="false" value="${escH(lsGet('ww-last-email',''))}" ${pw && lsGet('ww-last-email','') ? '' : 'data-focus'} required>
+      ${pw ? `<label for="g-pw">Wachtwoord</label>
+      <input id="g-pw" type="password" autocomplete="current-password" ${lsGet('ww-last-email','') ? 'data-focus' : ''} required>` : ''}
       <p class="g-err" role="alert">${escH(msg || '')}</p>
-      <button class="g-btn" type="submit">Stuur inlogcode</button>
+      <button class="g-btn" type="submit">${pw ? 'Inloggen' : 'Stuur inlogcode'}</button>
     </form>
+    <button type="button" class="g-link" id="g-mode" data-to="${pw ? 'code' : 'pw'}">${pw ? 'Wachtwoord vergeten of nog geen wachtwoord? Log in met een code' : 'Ik heb een wachtwoord'}</button>
     <p class="g-fine">Trainer of speler? Je trainer zet je e-mailadres in het team. Nieuwe club? Log in en maak hem aan.</p>`);
 }
 function showCode(email){
@@ -66,7 +74,7 @@ function showCode(email){
       <p class="g-err" role="alert"></p>
       <button class="g-btn" type="submit">Inloggen</button>
     </form>
-    <p class="g-fine">Op deze telefoon of computer kun je ook op de link in de mail tikken.</p>
+    <p class="g-fine">Vul de code hier in. Tik niet op de link als je Wisselwerk vanaf je beginscherm gebruikt: die opent de browser in plaats van de app.</p>
     <div class="g-row"><button type="button" class="g-link" id="g-back">Ander e-mailadres</button><button type="button" class="g-link" id="g-resend">Stuur opnieuw</button></div>`);
   gateBody.dataset.email = email;
 }
@@ -101,6 +109,15 @@ gateBody.addEventListener('submit', async e => {
   if(f.id === 'g-login'){
     const email = $g('#g-email').value.trim().toLowerCase();
     if(!EMAIL_RX.test(email)) return fail(f, 'Vul een geldig e-mailadres in.');
+    if(f.dataset.mode === 'pw'){
+      const password = $g('#g-pw').value;
+      if(!password) return fail(f, 'Vul je wachtwoord in.');
+      busy(f);
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if(error) return fail(f, errText(error));
+      lsSet('ww-last-email', email); lsSet('ww-has-pw', '1');
+      return enter(data.session);
+    }
     busy(f);
     try { await sendCode(email); showCode(email); } catch(err) { fail(f, errText(err)); }
   }
@@ -110,6 +127,7 @@ gateBody.addEventListener('submit', async e => {
     busy(f);
     const { data, error } = await sb.auth.verifyOtp({ email: gateBody.dataset.email, token, type: 'email' });
     if(error) return fail(f, errText(error));
+    WW.viaCode = true;
     enter(data.session);
   }
   if(f.id === 'g-club'){
@@ -124,7 +142,8 @@ gateBody.addEventListener('submit', async e => {
 });
 gateBody.addEventListener('click', async e => {
   const id = e.target.id;
-  if(id === 'g-back') showLogin('');
+  if(id === 'g-back') showLogin('', 'code');
+  if(id === 'g-mode'){ const em = ($g('#g-email') || {}).value; if(em) lsSet('ww-last-email', em.trim().toLowerCase()); showLogin('', e.target.dataset.to); }
   if(id === 'g-resend'){
     const email = gateBody.dataset.email; e.target.disabled = true;
     try { await sendCode(email); e.target.textContent = 'Verstuurd ✓'; } catch(err) { e.target.textContent = 'Lukt niet, wacht even'; }
@@ -175,7 +194,8 @@ function startApp(t){
   document.title = 'Wisselwerk · ' + t.team_name;
   const s = document.createElement('script');
   s.src = 'app.js?v=' + encodeURIComponent(CFG.version);
-  s.onload = () => { document.body.classList.remove('gated'); WWAV.start(); };
+  s.onload = () => { document.body.classList.remove('gated'); WWAV.start();
+    if(WW.viaCode && lsGet('ww-has-pw', '') !== '1') setTimeout(() => { try { toast('Tip: stel een wachtwoord in via het rondje rechtsboven. Dan log je voortaan in zonder mail.'); } catch(e) {} }, 1200); };
   s.onerror = () => showOffline();
   document.body.appendChild(s);
 }
@@ -352,6 +372,14 @@ function renderAccount(){
   }
   if(WW.role === 'admin') h += `<div class="subh">Club ${escH(WW.team.club)}</div>
       <form id="acNewTeam" class="ac-inline" novalidate><input id="acNewTeamN" maxlength="60" placeholder="Nieuw team, bijv. O17-1"><button class="btn ghost" type="submit">Maak team</button></form>`;
+  h += `<div class="subh">Wachtwoord</div>
+      <p class="mini" style="margin-top:0">Met een wachtwoord log je direct in, ook in de app op je beginscherm. Zonder mail.</p>
+      <form id="acPw" class="ac-form" novalidate>
+        <input type="email" autocomplete="username" value="${escH(WW.email)}" hidden>
+        <input id="acPw1" type="password" autocomplete="new-password" minlength="8" placeholder="${lsGet('ww-has-pw','') === '1' ? 'Nieuw wachtwoord' : 'Kies een wachtwoord'} (min. 8 tekens)">
+        <p class="md-err" id="acPwErr"></p>
+        <button class="btn ghost" type="submit">Wachtwoord opslaan</button>
+      </form>`;
   h += `<button type="button" class="btn ghost ac-out" id="acOut">Uitloggen</button>`;
   $g('#mdBody').innerHTML = h;
   syncPidVis();
@@ -390,6 +418,16 @@ document.addEventListener('submit', async e => {
   if(mk() !== 'acct') return;
   const f = e.target; e.preventDefault();
   const err = (id, msg) => { const el = $g(id); if(el) el.textContent = msg; };
+  if(f.id === 'acPw'){
+    const pw = $g('#acPw1').value;
+    if(pw.length < 8) return err('#acPwErr', 'Minstens 8 tekens.');
+    f.querySelector('button').disabled = true;
+    const { error } = await sb.auth.updateUser({ password: pw });
+    f.querySelector('button').disabled = false;
+    if(error) return err('#acPwErr', errText(error));
+    lsSet('ww-has-pw', '1'); $g('#acPw1').value = ''; err('#acPwErr', '');
+    toast('Wachtwoord opgeslagen. Voortaan log je in zonder mail.');
+  }
   if(f.id === 'acAdd'){
     const email = $g('#acEmail').value.trim().toLowerCase(), name = $g('#acName').value.trim(), role = $g('#acRole').value;
     const pid = role === 'speler' ? $g('#acPid').value || null : null;

@@ -195,7 +195,8 @@ function startApp(t){
   const s = document.createElement('script');
   s.src = 'app.js?v=' + encodeURIComponent(CFG.version);
   s.onload = () => { document.body.classList.remove('gated'); WWAV.start();
-    if(WW.viaCode && lsGet('ww-has-pw', '') !== '1') setTimeout(() => { try { toast('Tip: stel een wachtwoord in via het rondje rechtsboven. Dan log je voortaan in zonder mail.'); } catch(e) {} }, 1200); };
+    const w = document.createElement('script'); w.src = 'welcome.js?v=' + encodeURIComponent(CFG.version); document.body.appendChild(w);
+    if(WW.viaCode && lsGet('ww-has-pw', '') !== '1' && lsGet('ww-tour:' + WW.email, '') === '1') setTimeout(() => { try { toast('Tip: stel een wachtwoord in via het rondje rechtsboven'); } catch(e) {} }, 1500); };
   s.onerror = () => showOffline();
   document.body.appendChild(s);
 }
@@ -372,6 +373,10 @@ function renderAccount(){
   }
   if(WW.role === 'admin') h += `<div class="subh">Club ${escH(WW.team.club)}</div>
       <form id="acNewTeam" class="ac-inline" novalidate><input id="acNewTeamN" maxlength="60" placeholder="Nieuw team, bijv. O17-1"><button class="btn ghost" type="submit">Maak team</button></form>`;
+  h += `<div class="subh">App</div>
+      ${WW.canEdit ? `<form id="acMe" class="ac-inline" novalidate><input id="acMeN" maxlength="40" autocomplete="given-name" value="${escH(WW.myName && WW.myName.toLowerCase() !== WW.email.split('@')[0] ? WW.myName : '')}" placeholder="Je naam (bijv. Gijs)"><button class="btn ghost" type="submit">Opslaan</button></form>` : ''}
+      <label class="ac-check"><input type="checkbox" id="acHome" ${lsGet('ww-home-off', '') === '1' ? '' : 'checked'}> Beginscherm tonen bij openen</label>
+      <button type="button" class="btn ghost ac-tour" id="acTour">Rondleiding opnieuw bekijken</button>`;
   h += `<div class="subh">Wachtwoord</div>
       <p class="mini" style="margin-top:0">Met een wachtwoord log je direct in, ook in de app op je beginscherm. Zonder mail.</p>
       <form id="acPw" class="ac-form" novalidate>
@@ -390,11 +395,13 @@ document.addEventListener('click', e => { if(e.target.closest('#acctBtn')) openA
 document.addEventListener('change', e => {
   if(mk() !== 'acct') return;
   if(e.target.id === 'acRole') syncPidVis();
+  if(e.target.id === 'acHome') lsSet('ww-home-off', e.target.checked ? null : '1');
   if(e.target.id === 'acTeam' && e.target.value){ lsSet('ww-team', e.target.value); location.reload(); }
 });
 document.addEventListener('click', async e => {
   if(mk() !== 'acct') return;
   const t = e.target.closest('button'); if(!t) return;
+  if(t.id === 'acTour' && window.WWTour) return WWTour.start();
   if(t.id === 'acOut') return confirmBox({ icon: '👋', title: 'Uitloggen?', text: 'Je teamgegevens worden van dit apparaat gewist. Ze blijven online bewaard.', ok: 'Uitloggen' }, signOut);
   if(t.dataset.delm){
     const m = members.find(x => x.id === t.dataset.delm); if(!m) return;
@@ -418,6 +425,13 @@ document.addEventListener('submit', async e => {
   if(mk() !== 'acct') return;
   const f = e.target; e.preventDefault();
   const err = (id, msg) => { const el = $g(id); if(el) el.textContent = msg; };
+  if(f.id === 'acMe'){
+    const n = $g('#acMeN').value.trim().slice(0, 40); if(!n) return;
+    const { error } = await sb.from('members').update({ name: n }).eq('team_id', WW.team.id).eq('email', WW.email);
+    if(error) return toast('Opslaan lukte niet');
+    WW.myName = n; $g('#acctIni').textContent = n.charAt(0).toUpperCase();
+    renderAccount(); toast('Naam opgeslagen');
+  }
   if(f.id === 'acPw'){
     const pw = $g('#acPw1').value;
     if(pw.length < 8) return err('#acPwErr', 'Minstens 8 tekens.');

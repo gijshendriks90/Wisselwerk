@@ -811,6 +811,78 @@
   .avc-b .tbtn{min-height:44px;padding:0 14px;white-space:nowrap}
   .avc-b .tbtn.no{background:#3a1714;border-color:#7a2a22;color:#ffb3aa}
   body.light .g-card h1{color:var(--text)}
+
+  /* ===== Wisselwerk 2.3: rustiger ontwerp ===== */
+  .hide{display:none!important}
+  #setBtn{display:none}
+  .toolbar{flex-wrap:nowrap}
+  .toolbar > *{min-width:0}
+  #genBtn{flex:1}
+  #liveBtn:not(.hide){min-width:44px}
+  body.role-speler #genBtn, body.role-speler #moreBtn, body.role-speler #curForm{display:none}
+  body.role-speler .toolbar:has(#liveBtn.hide){display:none}
+  .pl .shirt{position:relative}
+  .oopdot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff9f43;border:2px solid #0c1f15}
+  .pl .dots,.bt .dots,.pl .oop{display:none}
+  .morelist{display:flex;flex-direction:column;gap:8px}
+  .morelist button,.klink{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:64px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font:inherit;text-decoration:none}
+  .morelist .mi,.klink .mi{width:40px;height:40px;border-radius:12px;background:rgba(245,197,24,.12);color:var(--accent);display:grid;place-items:center;flex:none;font-size:18px}
+  .morelist span:last-child,.klink > span:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .morelist small,.klink small{color:var(--muted);font-size:13px}
+  .klink{margin:0 0 14px}
+  .klink .kgo{color:var(--muted);font-size:22px;flex:none}
+  .backlink{display:inline-block;color:var(--accent);text-decoration:none;font-weight:600;margin:0 0 6px;padding:8px 0}
+  .matchcard{padding:0}
+  .matchcard > summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer}
+  .matchcard > summary::-webkit-details-marker{display:none}
+  .matchcard .ms-ic{width:40px;height:40px;border-radius:12px;background:rgba(245,197,24,.12);color:var(--accent);display:grid;place-items:center;flex:none}
+  .matchcard .ms-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+  .matchcard .ms-t small{color:var(--muted);font-size:13px}
+  .matchcard .ms-go{color:var(--accent);font-weight:600;font-size:14px;flex:none}
+  .matchcard[open] .ms-go{color:var(--muted)}
+  .matchcard[open] .ms-go::after{content:" ▴"}
+  .matchcard > :not(summary){margin-left:16px;margin-right:16px}
+  .matchcard > :last-child{margin-bottom:16px}
+  .matchcard .sigline{margin-top:12px}
+  body.role-speler .matchcard .ms-go{display:none}
+  #attList .tg:not(.on):not(.off):not(.self){color:transparent}
+  .ac-det{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 12px;background:var(--panel2)}
+  .ac-det > summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--accent)}
+  .ac-det > summary::-webkit-details-marker{display:none}
+  .ac-det > summary small{margin-left:auto;color:var(--muted);font-weight:500}
+  .ac-det[open]{padding-bottom:12px}
+  .ac-two .btn{width:100%}
+  .teamtools{margin-left:auto}
+  .seg2,.tsort{display:inline-flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .seg2 button,.tsort button{border:0;background:transparent;color:var(--muted);font:600 13px Inter,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:34px}
+  .seg2 button[aria-pressed="true"],.tsort button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+  .tsort{margin:0 0 10px;flex-wrap:wrap;border-radius:14px}
+  .tlist{display:flex;flex-direction:column;gap:6px}
+  .trow{display:grid;grid-template-columns:auto minmax(0,1fr) 92px 58px;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font:inherit}
+  .trow .tn{display:flex;flex-direction:column;min-width:0}
+  .trow .tn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trow small{color:var(--muted);font-size:12px}
+  .trow .tm{display:flex;flex-direction:column;gap:5px}
+  .tbar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+  .tbar i{display:block;height:100%;background:var(--green,#3fbf74);border-radius:3px}
+  .trow .tmin{display:flex;flex-direction:column;align-items:flex-end}
+  .trow .tmin b{font:700 18px Oswald,sans-serif}
+  .trow .tmin.low b{color:#ff9f43}
+  .fair{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);margin:0 0 14px}
+  .fair b{font:600 17px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+  .fair span{color:var(--muted);font-size:13.5px}
+  .fair.warn{border-color:#ff9f43}
+  .fair.warn b{color:#ffbe7d}
+  .fair.ok{border-color:#2f7d4f}
+  .fair .fair-low{color:var(--text)}
+  .fair .fair-low em{color:#ff9f43;font-style:normal;font-weight:700}
+  .avc-me{flex-basis:100%;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+  .avc-me b{color:var(--text)}
+  .avc-me em{font-style:normal;opacity:.75}
+  .tlist.nog .tmin{display:none}
+  .tlist.nog .trow{grid-template-columns:auto minmax(0,1fr) 110px}
+  body.role-speler #liveBtn{flex:1}
+  @media (max-width:420px){ .trow{grid-template-columns:auto minmax(0,1fr) 70px 50px;gap:10px} }
 </style>
 </head>
 <body class="gated">
@@ -845,9 +917,8 @@
 </header>
 <nav class="bottom">
   <a href="#opstelling" data-tab="opstelling"><span class="ic">⚽</span>Opstelling</a>
-  <a href="#spelers" data-tab="spelers"><span class="ic">👥</span>Spelers</a>
   <a href="#aanwezigheid" data-tab="aanwezigheid"><span class="ic">✅</span>Aanwezig</a>
-  <a href="#formatie" data-tab="formatie"><span class="ic">📋</span>Formatie</a>
+  <a href="#spelers" data-tab="spelers"><span class="ic">👥</span>Team</a>
   <a href="#kennis" data-tab="kennis"><span class="ic">📚</span>Kennis</a>
 </nav>
 
@@ -860,9 +931,10 @@
     <div class="toolbar">
       <a class="tbtn form" href="#formatie" id="curForm" title="Formatie kiezen">4-3-3 ✎</a>
       <button class="tbtn main" id="genBtn" type="button"><span class="ball-ic">⚽</span> Genereer</button>
-      <button class="tbtn ic" id="moveBtn" type="button" aria-pressed="false" title="Bewegingsmodus" aria-label="Bewegingsmodus">✋</button>
-      <button class="tbtn ic" id="shareBtn" type="button" title="Deel opstelling (kopieer voor WhatsApp)" aria-label="Deel opstelling">📋</button>
-      <button class="tbtn ic" id="liveBtn" type="button" title="Wedstrijdmodus starten" aria-label="Wedstrijdmodus">⏱</button>
+      <button class="tbtn ic" id="liveBtn" type="button" title="Wedstrijdmodus" aria-label="Wedstrijdmodus">⏱</button>
+      <button class="tbtn ic" id="moreBtn" type="button" title="Meer" aria-label="Meer acties">⋯</button>
+      <button class="tbtn ic hide" id="moveBtn" type="button" aria-pressed="false" aria-label="Bewegingsmodus">✋</button>
+      <button class="tbtn ic hide" id="shareBtn" type="button" aria-label="Deel opstelling">📋</button>
     </div>
     <div id="liveView" hidden>
       <div class="lbar">
@@ -914,8 +986,7 @@
             <div class="bh"><b>Wissels <span id="benchCnt"></span></b><span id="swapNote"></span></div>
             <div class="bench" id="bench"></div>
           </div>
-          <div class="sigline"><span class="lk">Opgesteld door <select id="coach" class="msel" aria-label="Opgesteld door"></select></span><span id="sig"></span></div>
-          <p class="legend1"><i></i> aanwezig Di · Do &nbsp;·&nbsp; <b>Aanv. → Midd.</b> = buiten positie</p>
+
         </div>
         <div class="side">
           <div class="card"><h3>Afwezig <span id="absCnt"></span></h3><ul class="list" id="absent"></ul></div>
@@ -954,8 +1025,8 @@
 
   <!-- SPELERS -->
   <section id="tab-spelers">
-    <h2>Selectie</h2>
-    <p class="sub">De cijfers komen uit de aangevinkte pluspunten. Tik op een kaart om ze aan te passen; met de voetjes kies je de voorkeursvoet.</p>
+    <h2>Team</h2>
+    <p class="sub">Opkomst en speeltijd per speler, zodat iedereen eerlijk aan bod komt. Tik op een speler voor zijn kaart, posities en pluspunten.</p>
     <div class="listhead" style="margin-bottom:12px"><h3 id="playerCount">Spelers</h3></div>
     <div class="pcards" id="playerList"></div>
   </section>
@@ -973,8 +1044,9 @@
         <div class="trsel"><select id="trDo" aria-label="Trainer donderdag"></select></div></div>
         <div class="val" id="cntDo">0</div></div>
     </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="listhead"><h3 id="matchTitle">🏟️ Wedstrijd zondag</h3></div>
+    <details class="card matchcard" id="matchCard" style="margin-bottom:16px">
+      <summary><span class="ms-ic">🏟️</span><span class="ms-t" id="matchSummary"></span><span class="ms-go">Bewerken</span></summary>
+      <h3 id="matchTitle" hidden>Wedstrijd zondag</h3>
       <div class="gameform lk">
         <div class="gf-opp"><label for="gOpp">Tegenstander</label><input id="gOpp" maxlength="60" placeholder="Bijv. Buitenboys O19-1"></div>
         <div class="gf-ha"><label>Thuis / uit</label><div class="seg"><button type="button" class="segb" data-ha="thuis">Thuis</button><button type="button" class="segb" data-ha="uit">Uit</button></div></div>
@@ -985,7 +1057,8 @@
       </div>
       <div class="subh">Trainers zondag <span id="matchSum"></span></div>
       <ul class="list" id="matchList"></ul>
-    </div>
+      <div class="sigline"><span class="lk">Opgesteld door <select id="coach" class="msel" aria-label="Opgesteld door"></select></span><span id="sig"></span></div>
+    </details>
     <div id="dayStart"></div>
     <div class="card">
       <div class="colhead"><span class="sp">Speler</span><span class="tgh"><span class="t">Di</span><span class="t">Do</span><span class="t" title="Zondag: tik om af te melden">Zo</span></span><span class="s">Tot.</span></div>
@@ -998,6 +1071,7 @@
 
   <!-- FORMATIE -->
   <section id="tab-formatie">
+    <a class="backlink" href="#kennis">‹ Kennis</a>
     <h2>Kies een formatie</h2>
     <p class="sub">Tik op een formatie. De opstelling wordt daarna automatisch gevuld. Uitleg per formatie staat in de Kennisbank.</p>
     <div class="fgrid" id="fgrid"></div>
@@ -1007,6 +1081,7 @@
   <section id="tab-kennis">
     <h2>Kennisbank</h2>
     <p class="sub">14 formaties met rollen, spel met en zonder bal, plus tactische principes, keepen en trainingsvormen.</p>
+    <a class="klink" href="#formatie"><span class="mi">📋</span><span><b>Formatie kiezen</b><small>Tik een formatie en de opstelling past zich aan</small></span><span class="kgo">›</span></a>
     <input class="ksearch" id="ksearch" type="search" placeholder="Zoek, bijv. pressing, ruit, counter…">
     <div class="kcats" id="kcats"></div>
     <div id="klist"></div>

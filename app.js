@@ -240,12 +240,12 @@ function route(){
   const h = location.hash.slice(1);
   currentTab = TABS.includes(h) ? h : 'opstelling';
   document.querySelectorAll('section').forEach(s => s.classList.toggle('show', s.id==='tab-'+currentTab));
-  document.querySelectorAll('nav.bottom a').forEach(a => a.classList.toggle('active', a.dataset.tab===currentTab));
+  document.querySelectorAll('nav.bottom a').forEach(a => a.classList.toggle('active', a.dataset.tab===currentTab || (currentTab==='formatie' && a.dataset.tab==='kennis')));
   window.scrollTo(0,0);
   rerender(); applyOpTab();
 }
 function rerender(){
-  renderAvailCard();
+  renderAvailCard(); syncToolbar(); renderMatchSummary();
   if(currentTab==='opstelling') setTimeout(renderLive, 0);
   renderPot(); applyLock();
   if(modalKind==='fines') renderFines();
@@ -293,12 +293,51 @@ function fifaCard(p, LL, big){
   </div>`;
 }
 let sheetPrev = null;
+const seasonMin = id => Object.values(state.weeks).reduce((n,w)=>n+((w.minutes||{})[id]||0),0);
+const gamesPlayed = () => Object.values(state.weeks).filter(w => w.minutes && Object.keys(w.minutes).length).length;
+let teamView = (()=>{ try{ return localStorage.getItem('ww-teamview') || 'lijst'; }catch(e){ return 'lijst'; } })();
+let teamSort = 'num';
+function fairHtml(ps){
+  const g = gamesPlayed();
+  if(!g) return `<div class="fair empty"><b>Eerlijke speeltijd</b><span>Speel een wedstrijd in de wedstrijdmodus. Daarna zie je hier hoeveel minuten iedereen kreeg, en wie te weinig speelt.</span></div>`;
+  const mins = ps.map(p => ({p, m: seasonMin(p.id)}));
+  const avg = Math.round(mins.reduce((n,x)=>n+x.m,0) / Math.max(1, mins.length));
+  const low = mins.filter(x => x.m < avg*0.7).sort((a,b)=>a.m-b.m);
+  const max = Math.max(...mins.map(x=>x.m)), min = Math.min(...mins.map(x=>x.m));
+  return `<div class="fair ${low.length?'warn':'ok'}"><b>${low.length ? `${low.length} speler${low.length>1?'s':''} ${low.length>1?'spelen':'speelt'} te weinig` : 'Speeltijd is eerlijk verdeeld'}</b>
+    <span>${g} wedstrijd${g>1?'en':''} · gemiddeld ${avg}' per speler · verschil ${max-min}'</span>
+    ${low.length ? `<span class="fair-low">${low.slice(0,4).map(x=>`${esc(x.p.name)} <em>${x.m}'</em>`).join(' · ')}</span>` : ''}</div>`;
+}
 function renderPlayers(){
   const ps = [...state.players].sort(byNum);
   $('#playerCount').textContent = `Spelers (${ps.length})`;
-  const LL = L || buildLineup();
-  $('#playerList').innerHTML = ps.map(p => fifaCard(p, LL)).join('');
+  let tools = document.getElementById('teamTools');
+  if(!tools){ tools = document.createElement('div'); tools.id = 'teamTools'; tools.className = 'teamtools'; $('#playerCount').parentNode.appendChild(tools); }
+  tools.innerHTML = `<div class="seg2" role="group" aria-label="Weergave">${[['lijst','Lijst'],['kaarten','Kaarten']].map(([k,l])=>`<button type="button" data-tv="${k}" aria-pressed="${teamView===k}">${l}</button>`).join('')}</div>`;
+  let fb = document.getElementById('fairBox');
+  if(!fb){ fb = document.createElement('div'); fb.id = 'fairBox'; $('#playerList').parentNode.insertBefore(fb, $('#playerList').previousElementSibling); }
+  fb.innerHTML = fairHtml(ps);
+  const pl = $('#playerList');
+  if(teamView === 'kaarten'){
+    const LL = L || buildLineup();
+    pl.className = 'pcards'; pl.innerHTML = ps.map(p => fifaCard(p, LL)).join(''); return;
+  }
+  const rows = ps.map(p => ({p, t: seasonTotals(p.id), m: seasonMin(p.id)}));
+  if(teamSort === 'opkomst') rows.sort((a,b) => (b.t.pct??-1) - (a.t.pct??-1));
+  if(teamSort === 'speeltijd') rows.sort((a,b) => a.m - b.m);
+  const maxM = Math.max(1, ...rows.map(r=>r.m)), avgM = rows.reduce((n,r)=>n+r.m,0)/Math.max(1,rows.length), g = gamesPlayed();
+  pl.className = 'tlist' + (g ? '' : ' nog');
+  pl.innerHTML = `<div class="tsort" role="group" aria-label="Sorteer">${(g ? [['num','Nummer'],['opkomst','Opkomst'],['speeltijd','Minste speeltijd']] : [['num','Nummer'],['opkomst','Opkomst']]).map(([k,l])=>`<button type="button" data-ts="${k}" aria-pressed="${teamSort===k}">${l}</button>`).join('')}</div>`
+    + rows.map(({p,t,m}) => `<button type="button" class="trow" data-open="${p.id}">
+      <span class="num">${p.num}</span>
+      <span class="tn"><b>${esc(p.name)}</b><small>${POSNAME[p.pos]}${p.pos2?' / '+POSNAME[p.pos2]:''}</small></span>
+      <span class="tm"><span class="tbar"><i style="width:${t.pct??0}%"></i></span><small>${t.pct===null?'–':t.pct+'%'} opkomst</small></span>
+      <span class="tmin ${g && m < avgM*0.7 ? 'low':''}"><b>${m}'</b><small>gespeeld</small></span></button>`).join('');
 }
+document.addEventListener('click', e => {
+  const tv = e.target.closest('[data-tv]'); if(tv){ teamView = tv.dataset.tv; try{ localStorage.setItem('ww-teamview', teamView); }catch(_){}; renderPlayers(); return; }
+  const ts = e.target.closest('[data-ts]'); if(ts){ teamSort = ts.dataset.ts; renderPlayers(); }
+});
 $('#playerList').addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('.fcardx')) openSheet(e.target.dataset.open); });
 $('#playerList').addEventListener('click', e => {
   const f = e.target.closest('.foot');
@@ -542,7 +581,7 @@ function slotScore(p, s){ const w = ROLE[s.type].w; return p.traits.reduce((n,t)
    3. Daarna wisselen spelers nog van plek als twee samen beter passen (bv. snelle + kopsterke spits). */
 function buildLineup(){
   const rows = FORMATIONS[state.formation];
-  rs = seed;
+  rs = (state.weeks[viewWeek] && state.weeks[viewWeek].seed) || seed;
   const tie = {}; state.players.forEach(p => tie[p.id] = rand());
   const rank = (a,b) => score(b.id)-score(a.id) || tie[a.id]-tie[b.id];
   let pool = state.players.filter(p => score(p.id)>0 && !isOff(p.id)).sort(rank);
@@ -662,12 +701,10 @@ function renderLineup(){
       if(!s){ html.push(`<div class="pl open" style="left:${x}%;top:${yy}%;animation-delay:${delay}ms"><div class="shirt">?</div><div class="nm">Open</div></div>`); return; }
       const a = att(s.p.id);
       html.push(`<div class="pl drag ${line.pos==='K'?'gk':''} ${pickId===s.p.id?'picked':''}" data-pid="${s.p.id}" data-ox="${ox}" data-oy="${oy}" style="left:${x}%;top:${yy}%;animation-delay:${delay}ms">
-        <div class="shirt">${s.p.num}</div>
+        <div class="shirt">${s.p.num}${s.oop?`<i class="oopdot" title="Speelt buiten zijn positie: ${POSNAME[s.p.pos]} → ${POSNAME[line.pos]}"></i>`:''}</div>
         <div class="nm">${esc(s.p.name)}</div>
         ${line.pos==='K'?`<div class="half">🧤 1e helft</div>`:''}
         ${gk2 && s.p===gk2?`<div class="half">🧤 2e helft</div>`:''}
-        <div class="dots"><i class="${a.di?'on':''}"></i><i class="${a.do?'on':''}"></i></div>
-        ${s.oop?`<div class="oop">${POSNAME[s.p.pos].slice(0,4)}. → ${POSNAME[line.pos].slice(0,4)}.</div>`:''}
       </div>`);
     });
   });
@@ -696,8 +733,7 @@ function renderLineup(){
       <a href="#aanwezigheid" class="ds"><span>Trainers</span><b>${jaN}<small>/${TRAINERS.length}</small></b></a>
     </div></div>`;
   $('#bench').innerHTML = bench.length ? bench.map(p => { const a = att(p.id); return `
-    <div class="bt drag ${pickId===p.id?'picked':''}" data-pid="${p.id}"><div class="shirt">${p.num}</div><div class="nm">${esc(p.name)}</div>
-      <div class="dots"><i class="${a.di?'on':''}"></i><i class="${a.do?'on':''}"></i></div></div>`; }).join('') : `<span class="mini">Geen wissels</span>`;
+    <div class="bt drag ${pickId===p.id?'picked':''}" data-pid="${p.id}"><div class="shirt">${p.num}</div><div class="nm">${esc(p.name)}</div></div>`; }).join('') : `<span class="mini">Geen wissels</span>`;
   $('#swapNote').innerHTML = L.swapped ? `Aangepast door wissels · <button type="button" id="undoSwaps">Herstel</button>` : 'Sleep om te wisselen';
   $('#absent').innerHTML = absent.length ? absent.map(item).join('') : `<li class="empty">Iedereen was er 💪</li>`;
   $('#benchCnt').textContent = bench.length ? '('+bench.length+')' : ''; $('#absCnt').textContent = absent.length;
@@ -834,7 +870,7 @@ $('#resetRota').addEventListener('click', () => {
 });
 $('#coach').addEventListener('change', e => { state.coach = e.target.value; changed('settings'); renderLineup(); });
 $('#genBtn').addEventListener('click', () => {
-  const g = $('#genBtn'); g.classList.remove('spinning'); void g.offsetWidth; g.classList.add('spinning'); animateNext = true; freePos = {}; seed = Math.floor(Math.random()*1e6)+1; if(state.swaps.length){ const before = state.swaps; state.swaps = []; if(!isLocked()){ changed('settings'); setTimeout(()=>showUndo('Nieuwe opstelling, je wissels zijn weg', () => { state.swaps = before; changed('settings'); rerender(); }), 50); } } renderLineup(); toast('Nieuwe opstelling'); });
+  const g = $('#genBtn'); g.classList.remove('spinning'); void g.offsetWidth; g.classList.add('spinning'); animateNext = true; freePos = {}; seed = Math.floor(Math.random()*1e6)+1; if(!isLocked()){ ensureWeek(viewWeek).seed = seed; changed('att'); } if(state.swaps.length){ const before = state.swaps; state.swaps = []; if(!isLocked()){ changed('settings'); setTimeout(()=>showUndo('Nieuwe opstelling, je wissels zijn weg', () => { state.swaps = before; changed('settings'); rerender(); }), 50); } } renderLineup(); toast('Nieuwe opstelling'); });
 
 /* ================= Tactiekgenerator ================= */
 const STYLES = {
@@ -1750,10 +1786,13 @@ function renderAvailCard(){
   if(!WW.player_id || !byId(WW.player_id)){ el.innerHTML = `<div class="avc"><div class="avc-t"><b>Nog niet gekoppeld</b><span>Je account hoort nog bij geen speler. Vraag je trainer om dat te regelen.</span></div></div>`; return; }
   const g = ensureWeek(viewWeek).game, wi = weekInfo(viewWeek), s = availOf(viewWeek, WW.player_id), offT = (ensureWeek(viewWeek).off||{})[WW.player_id];
   const info = [`zo ${fmtD(wi.zo)}`, g.opp ? esc(g.opp) : '', g.opp ? (g.ha==='uit'?'uit':'thuis') : '', g.meet ? `verzamelen ${esc(g.meet)}` : ''].filter(Boolean).join(' · ');
+  const myT = seasonTotals(WW.player_id), myM = seasonMin(WW.player_id), gp = gamesPlayed();
+  const teamAvg = gp ? Math.round(state.players.reduce((n,p)=>n+seasonMin(p.id),0)/Math.max(1,state.players.length)) : 0;
+  const mine = `<div class="avc-me"><span><b>${myT.pct===null?'–':myT.pct+'%'}</b> opkomst</span>${gp?`<span><b>${myM}'</b> gespeeld <em>team gem. ${teamAvg}'</em></span>`:''}</div>`;
   el.innerHTML = `<div class="avc ${s?'answered '+s:''}">
     <div class="avc-t"><b>${s==='ja' ? 'Je komt zondag' : s==='nee' ? 'Je hebt je afgemeld' : offT ? 'Trainer heeft je afgemeld' : 'Kom je zondag?'}</b><span>${info}</span></div>
     <div class="avc-b"><button type="button" class="tbtn ${s==='ja'?'main':''}" data-av="ja" aria-pressed="${s==='ja'}">✓ Ik kom</button>
-      <button type="button" class="tbtn ${s==='nee'?'no':''}" data-av="nee" aria-pressed="${s==='nee'}">✗ Kan niet</button></div></div>`;
+      <button type="button" class="tbtn ${s==='nee'?'no':''}" data-av="nee" aria-pressed="${s==='nee'}">✗ Kan niet</button></div>${mine}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-av]'); if(!b || WW.role!=='speler') return;
@@ -1761,3 +1800,42 @@ document.addEventListener('click', e => {
   WWAV.set(wk, WW.player_id, v).then(() => toast(v==='ja' ? 'Top, tot zondag!' : 'Afgemeld. Je trainer ziet het direct.'), () => toast('Opslaan lukte niet, probeer opnieuw'));
 });
 applyLock();
+
+/* ---------- Meer-menu (bundelt de kleinere acties) ---------- */
+function openMore(){
+  openModal('more', '⋯', 'Meer');
+  const lv = typeof live === 'function' && live();
+  $('#mdBody').innerHTML = `<div class="morelist">
+    <button type="button" data-more="live"><span class="mi">⏱</span><span><b>${lv ? 'Wedstrijdmodus openen' : 'Wedstrijd starten'}</b><small>Klok, wissels om de 22 minuten en speeltijd per speler</small></span></button>
+    <button type="button" data-more="share"><span class="mi">📲</span><span><b>Opstelling delen</b><small>Kopieer als bericht voor de teamapp of WhatsApp</small></span></button>
+    <button type="button" data-more="move"><span class="mi">✋</span><span><b>${moveMode ? 'Vrij verplaatsen uitzetten' : 'Spelers vrij neerzetten'}</b><small>Om bewegingen en tactiek uit te leggen</small></span></button>
+    <button type="button" data-more="form"><span class="mi">📋</span><span><b>Formatie kiezen</b><small>Nu: ${esc(state.formation)}</small></span></button>
+  </div>`;
+}
+document.addEventListener('click', e => {
+  if(e.target.closest('#moreBtn')) return openMore();
+  const m = e.target.closest('[data-more]'); if(!m) return;
+  const k = m.dataset.more; closeModal();
+  setTimeout(() => {
+    if(k === 'live') $('#liveBtn').click();
+    if(k === 'share') $('#shareBtn').click();
+    if(k === 'move') $('#moveBtn').click();
+    if(k === 'form') location.hash = '#formatie';
+  }, 60);
+});
+function syncToolbar(){
+  const lv = typeof live === 'function' && live();
+  const sunday = new Date().getDay() === 0 && viewWeek === THISWEEK;
+  const b = $('#liveBtn'); if(b) b.classList.toggle('hide', !(lv || (sunday && !isLocked())));
+}
+
+/* ---------- Wedstrijd-kaart in Aanwezig: samenvatting, uitklappen om te bewerken ---------- */
+function renderMatchSummary(){
+  const el = document.getElementById('matchSummary'); if(!el) return;
+  const g = ensureWeek(viewWeek).game || {}, wi = weekInfo(viewWeek);
+  el.innerHTML = g.opp ? `<b>${g.ha==='uit'?'Uit bij ':'Thuis tegen '}${esc(g.opp)}</b><small>zo ${fmtD(wi.zo)}${g.time?' · aftrap '+esc(g.time):''}${g.meet?' · verzamelen '+esc(g.meet):''}</small>`
+    : `<b>Wedstrijd zo ${fmtD(wi.zo)}</b><small>${isLocked() ? 'Nog niet ingevuld' : 'Tik om tegenstander en tijden in te vullen'}</small>`;
+}
+document.addEventListener('click', e => {
+  if(e.target.closest('.dash-match')) setTimeout(() => { const d = document.getElementById('matchCard'); if(d){ d.open = true; d.scrollIntoView({block:'start', behavior:'smooth'}); } }, 120);
+});

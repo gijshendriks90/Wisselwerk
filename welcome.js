@@ -161,9 +161,9 @@ function closeHome(go){
 const STEPS_TRAINER = [
   { sel: '#pitch', title: 'Je opstelling', text: 'Wie het vaakst traint, staat erin. Sleep een speler op een ander om ze te wisselen, ook met de wissels onder het veld.' },
   { sel: '#genBtn', title: 'Genereer', text: 'Maakt een nieuwe opstelling op basis van aanwezigheid, posities en pluspunten. De keeper van de 2e helft blijft staan.' },
-  { sel: '#liveBtn', title: 'Wedstrijdmodus', text: 'Voor zondag: klok, wissels om de 22 minuten en speeltijd per speler. Blessure of rode kaart? Tik op de speler.' },
+  { sel: '#moreBtn', title: 'Meer', text: 'Hier start je de wedstrijdmodus (klok, wissels om de 22 minuten, speeltijd per speler), deel je de opstelling en kies je de formatie. Op zondag staat de wedstrijdknop er direct naast.' },
   { sel: 'nav.bottom a[data-tab="aanwezigheid"]', title: 'Aanwezigheid', text: 'Vink per training aan wie er was. De wedstrijd van zondag vul je hier ook in. Spelers die zich afmelden zie je meteen.' },
-  { sel: 'nav.bottom a[data-tab="spelers"]', title: 'Spelers', text: 'Spelerskaarten met posities, pluspunten en voorkeursvoet. Daarmee kiest de app wie waar het best past.' },
+  { sel: 'nav.bottom a[data-tab="spelers"]', title: 'Team', text: 'Opkomst en speeltijd per speler. Je ziet meteen wie te weinig speelt. Tik op een speler voor zijn kaart en pluspunten.' },
   { sel: '#potBtn', title: 'Boetepot', text: 'Te laat is €3. Alleen trainers zien de boetepot.' },
   { sel: '#acctBtn', title: 'Jij en je team', text: 'Leden toevoegen, een wachtwoord instellen en van team wisselen. Hier start je deze rondleiding ook opnieuw.' }
 ];
@@ -171,7 +171,7 @@ const STEPS_SPELER = [
   { sel: '#availCard', title: 'Kom je zondag?', text: 'Laat met één tik weten of je komt. Je trainer ziet het meteen.' },
   { sel: '#pitch', title: 'De opstelling', text: 'Zo staat het team er nu voor. Alleen trainers kunnen hem aanpassen.' },
   { sel: 'nav.bottom a[data-tab="aanwezigheid"]', title: 'Aanwezigheid', text: 'Hier zie je wie er op training was.' },
-  { sel: 'nav.bottom a[data-tab="spelers"]', title: 'Spelers', text: 'De spelerskaarten van je team.' },
+  { sel: 'nav.bottom a[data-tab="spelers"]', title: 'Team', text: 'Opkomst en speeltijd van iedereen in het team.' },
   { sel: '#acctBtn', title: 'Jouw account', text: 'Stel hier een wachtwoord in. Dan log je voortaan in zonder mail.' }
 ];
 let tour = null;

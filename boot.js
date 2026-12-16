@@ -188,7 +188,7 @@ function startApp(t){
   lsSet('ww-team', t.team_id);
   window.WWDB = makeDB(t.team_id);
   window.WWAV = makeAvail(t.team_id);
-  $g('#teamKicker').textContent = t.club_name + ' · ' + t.team_name;
+  $g('#teamKicker').textContent = t.team_name;
   $g('#acctIni').textContent = (WW.myName || WW.email || '?').trim().charAt(0).toUpperCase();
   $g('#acctBtn').title = WW.email + ' · ' + (ROLE_NL[WW.role] || '');
   document.title = 'Wisselwerk · ' + t.team_name;
@@ -350,6 +350,7 @@ function renderAccount(){
           <span class="ac-n"><b>${escH(m.name || m.email.split('@')[0])}</b><small>${escH(m.email)}${m.player_id ? ' · ' + escH(playerName(m.player_id) || 'speler verwijderd') : ''}</small></span>
           ${m.email === WW.email ? '<span class="ac-you">jij</span>' : `<button type="button" class="ac-x" data-delm="${escH(m.id)}" aria-label="Verwijder ${escH(m.email)}">✕</button>`}</li>`).join('')
         : '<li class="ac-empty">Nog geen leden</li>'}</ul>
+      <details class="ac-det" ${members && members.length <= 1 ? 'open' : ''}><summary>+ Lid toevoegen</summary>
       <form id="acAdd" class="ac-form" novalidate>
         <input id="acEmail" type="email" inputmode="email" autocapitalize="off" placeholder="E-mailadres" required>
         <input id="acName" maxlength="40" placeholder="Naam (bijv. Michel)">
@@ -357,11 +358,11 @@ function renderAccount(){
           <select id="acPid"><option value="">Welke speler?</option>${plOpts}</select></div>
         <p class="md-err" id="acErr"></p>
         <button class="btn" type="submit">Lid toevoegen</button>
-      </form>
-      <div class="subh">Staf <small>(voor trainingen en zondag)</small></div>
+      </form></details>
+      <details class="ac-det"><summary>Staf beheren <small>${(state.staff||[]).length} trainers</small></summary>
       <div class="ac-chips">${(state.staff || []).map((n, i) => `<span class="ac-chip">${escH(n)}<button type="button" data-delstaff="${i}" aria-label="Verwijder ${escH(n)}">✕</button></span>`).join('') || '<span class="mini">Nog niemand</span>'}</div>
-      <form id="acStaff" class="ac-inline" novalidate><input id="acStaffN" maxlength="30" placeholder="Naam trainer"><button class="btn ghost" type="submit">Toevoegen</button></form>
-      <div class="subh">Selectie <small>(${state.players.length} spelers)</small></div>
+      <form id="acStaff" class="ac-inline" novalidate><input id="acStaffN" maxlength="30" placeholder="Naam trainer"><button class="btn ghost" type="submit">Toevoegen</button></form></details>
+      <details class="ac-det" ${state.players.length ? '' : 'open'}><summary>Selectie beheren <small>${state.players.length} spelers</small></summary>
       <form id="acPl" class="ac-form" novalidate>
         <div class="ac-two"><input id="acPlName" maxlength="24" placeholder="Voornaam" required><input id="acPlNum" type="number" inputmode="numeric" min="1" max="99" placeholder="Nr" required></div>
         <div class="ac-two"><select id="acPlPos">${POS_OPTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
@@ -369,14 +370,14 @@ function renderAccount(){
         <p class="md-err" id="acPlErr"></p>
         <button class="btn ghost" type="submit">Speler toevoegen</button>
       </form>
-      <ul class="ac-list ac-pl">${[...state.players].sort(byNum).map(p => `<li><span class="num">${escH(p.num)}</span><span class="ac-n"><b>${escH(p.name)}</b></span><button type="button" class="ac-x" data-delp="${escH(p.id)}" aria-label="Verwijder ${escH(p.name)}">✕</button></li>`).join('')}</ul>`;
+      <ul class="ac-list ac-pl">${[...state.players].sort(byNum).map(p => `<li><span class="num">${escH(p.num)}</span><span class="ac-n"><b>${escH(p.name)}</b></span><button type="button" class="ac-x" data-delp="${escH(p.id)}" aria-label="Verwijder ${escH(p.name)}">✕</button></li>`).join('')}</ul></details>`;
   }
   if(WW.role === 'admin') h += `<div class="subh">Club ${escH(WW.team.club)}</div>
       <form id="acNewTeam" class="ac-inline" novalidate><input id="acNewTeamN" maxlength="60" placeholder="Nieuw team, bijv. O17-1"><button class="btn ghost" type="submit">Maak team</button></form>`;
   h += `<div class="subh">App</div>
       ${WW.canEdit ? `<form id="acMe" class="ac-inline" novalidate><input id="acMeN" maxlength="40" autocomplete="given-name" value="${escH(WW.myName && WW.myName.toLowerCase() !== WW.email.split('@')[0] ? WW.myName : '')}" placeholder="Je naam (bijv. Gijs)"><button class="btn ghost" type="submit">Opslaan</button></form>` : ''}
       <label class="ac-check"><input type="checkbox" id="acHome" ${lsGet('ww-home-off', '') === '1' ? '' : 'checked'}> Beginscherm tonen bij openen</label>
-      <button type="button" class="btn ghost ac-tour" id="acTour">Rondleiding opnieuw bekijken</button>`;
+      <div class="ac-two"><button type="button" class="btn ghost" id="acView">Weergave</button><button type="button" class="btn ghost" id="acTour">Rondleiding</button></div>`;
   h += `<div class="subh">Wachtwoord</div>
       <p class="mini" style="margin-top:0">Met een wachtwoord log je direct in, ook in de app op je beginscherm. Zonder mail.</p>
       <form id="acPw" class="ac-form" novalidate>
@@ -402,6 +403,7 @@ document.addEventListener('click', async e => {
   if(mk() !== 'acct') return;
   const t = e.target.closest('button'); if(!t) return;
   if(t.id === 'acTour' && window.WWTour) return WWTour.start();
+  if(t.id === 'acView'){ closeModal(); return setTimeout(() => $g('#setBtn').click(), 80); }
   if(t.id === 'acOut') return confirmBox({ icon: '👋', title: 'Uitloggen?', text: 'Je teamgegevens worden van dit apparaat gewist. Ze blijven online bewaard.', ok: 'Uitloggen' }, signOut);
   if(t.dataset.delm){
     const m = members.find(x => x.id === t.dataset.delm); if(!m) return;

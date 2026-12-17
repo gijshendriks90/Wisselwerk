@@ -39,6 +39,69 @@ const FDESC = {
   '3-4-2-1':'Twee tienen achter één spits',
   '5-4-1':'Zeer verdedigend, laag blok',
 };
+
+/* ================= Sportmotor (stap 3): één app voor acht teamsporten =================
+   Per sport: spelers in het veld, keeper ja/nee, speelduur, periodes, vaste wisselmomenten,
+   formaties en het veld. Alles daaronder (eerlijke verdeling, live wissels, uitleg) is gedeeld. */
+const FOOT = {forms:{...FORMATIONS}, order:[...FORDER], desc:{...FDESC}};
+const PN_FOOT = {...POSNAME}, PS_FOOT = {...POSSHORT};
+const SPORTS = {
+  voetbal11:{name:'Voetbal', sub:'11 tegen 11', icon:'⚽', n:11, keeper:true, pmin:45, quarters:false, def:'4-3-3', field:'voetbal', ball:'⚽'},
+  voetbal8: {name:'Voetbal 8x8', sub:'Jeugd onder 13', icon:'⚽', n:8, keeper:true, pmin:30, quarters:false, def:'3-3-1', field:'voetbal', ball:'⚽',
+    forms:{'3-3-1':[['K',1],['V',3],['M',3],['A',1]], '2-3-2':[['K',1],['V',2],['M',3],['A',2]], '3-2-2':[['K',1],['V',3],['M',2],['A',2]], '2-4-1':[['K',1],['V',2],['M',4],['A',1]]},
+    desc:{'3-3-1':'Standaard pupillenvorm, elke lijn bezet','2-3-2':'Aanvallend met twee spitsen','3-2-2':'Stevig achterin, twee spitsen','2-4-1':'Middenveld in overtal'}},
+  voetbal6: {name:'Voetbal 6x6', sub:'Jeugd onder 10', icon:'⚽', n:6, keeper:true, pmin:20, quarters:false, def:'2-1-2', field:'voetbal', ball:'⚽',
+    forms:{'2-1-2':[['K',1],['V',2],['M',1],['A',2]], '1-3-1':[['K',1],['V',1],['M',3],['A',1]], '2-2-1':[['K',1],['V',2],['M',2],['A',1]]},
+    desc:{'2-1-2':'Ruit: breed en eenvoudig','1-3-1':'Controle op het middenveld','2-2-1':'Veilig achterin'}},
+  zaal:     {name:'Zaalvoetbal', sub:'5 tegen 5', icon:'🥅', n:5, keeper:true, pmin:20, quarters:false, def:'1-2-1', field:'zaal', ball:'⚽',
+    forms:{'1-2-1':[['K',1],['V',1],['M',2],['A',1]], '2-2':[['K',1],['V',2],['A',2]], '3-1':[['K',1],['V',1],['M',2],['A',1,30]]},
+    desc:{'1-2-1':'Ruit, de basisvorm in de zaal','2-2':'Vierkant: rustig opbouwen','3-1':'Drie achter, één pivot'}},
+  hockey:   {name:'Hockey', sub:'11 tegen 11', icon:'🏑', n:11, keeper:true, pmin:35, quarters:true, def:'4-3-3', field:'hockey', ball:'⚪',
+    forms:{'4-3-3':[['K',1],['V',4],['M',3],['A',3]], '3-4-3':[['K',1],['V',3],['M',4],['A',3]], '4-4-2':[['K',1],['V',4],['M',4],['A',2]], '3-3-1-3':[['K',1],['V',3],['M',3],['M',1],['A',3]]},
+    desc:{'4-3-3':'Klassieke hockeyopstelling','3-4-3':'Breed middenveld, veel druk','4-4-2':'Compact en in balans','3-3-1-3':'Met een spelverdeler achter de spitsen'}},
+  handbal:  {name:'Handbal', sub:'7 tegen 7', icon:'🤾', n:7, keeper:true, pmin:30, quarters:false, def:'6-0', field:'handbal', ball:'🤾',
+    forms:{'6-0':[['K',1],['V',2],['M',3],['A',1]], '5-1':[['K',1],['V',2],['M',2],['A',2]], '3-2-1':[['K',1],['V',3],['M',2],['A',1]]},
+    desc:{'6-0':'Twee hoeken, drie opbouwers, één cirkel','5-1':'Met een vooruitgeschoven verdediger','3-2-1':'Aanvallend verdedigen'}},
+  basketbal:{name:'Basketbal', sub:'5 tegen 5', icon:'🏀', n:5, keeper:false, pmin:20, quarters:true, def:'2-2-1', field:'basketbal', ball:'🏀',
+    forms:{'2-2-1':[['V',2],['M',2],['A',1]], '1-2-2':[['V',1],['M',2],['A',2]], '2-1-2':[['V',2],['M',1],['A',2]]},
+    desc:{'2-2-1':'Twee guards, twee forwards, één center','1-2-2':'Eén spelverdeler, twee bigs','2-1-2':'Zone-achtig, sterk onder de ring'}},
+  korfbal:  {name:'Korfbal', sub:'8 tegen 8', icon:'🧺', n:8, keeper:false, pmin:30, quarters:false, def:'4-4', field:'korfbal', ball:'🟡',
+    forms:{'4-4':[['V',4],['A',4]]}, desc:{'4-4':'Vier in het verdedigingsvak, vier in het aanvalsvak'}}
+};
+SPORTS.voetbal11.forms = FOOT.forms; SPORTS.voetbal11.desc = FOOT.desc; SPORTS.voetbal11.order = FOOT.order;
+const POSLAB = {
+  hockey:{V:'Verdediger', M:'Middenvelder', A:'Aanvaller'},
+  handbal:{K:'Keeper', V:'Hoekspeler', M:'Opbouwer', A:'Cirkelspeler'},
+  basketbal:{V:'Guard', M:'Forward', A:'Center', K:'Guard'},
+  korfbal:{V:'Verdediger', A:'Aanvaller', M:'Allround', K:'Allround'},
+  zaal:{V:'Laatste man', M:'Vleugel', A:'Pivot'}
+};
+const POSSH = {handbal:{V:'HK', M:'OB', A:'CS'}, basketbal:{V:'G', M:'F', A:'C', K:'G'}, korfbal:{V:'VD', A:'AV', M:'AR', K:'AR'}, zaal:{V:'LM', M:'VL', A:'PV'}};
+const SPORT = () => SPORTS[state.sport] || SPORTS.voetbal11;
+let HALF = 2700, HALFMIN = 45, MOMENTS = [];
+function applySport(){
+  const S = SPORT(), key = SPORTS[state.sport] ? state.sport : 'voetbal11';
+  for(const k of Object.keys(FORMATIONS)) delete FORMATIONS[k]; Object.assign(FORMATIONS, S.forms);
+  FORDER.splice(0, FORDER.length, ...(S.order || Object.keys(S.forms)));
+  for(const k of Object.keys(FDESC)) delete FDESC[k]; Object.assign(FDESC, S.desc);
+  Object.assign(POSNAME, PN_FOOT, POSLAB[S.field] || {}); Object.assign(POSSHORT, PS_FOOT, POSSH[S.field] || {});
+  if(!FORMATIONS[state.formation]) state.formation = S.def;
+  HALFMIN = S.pmin; HALF = S.pmin*60;
+  // wisselmomenten: halverwege elke helft (of na elk kwart) en in de rust
+  const mid = S.quarters ? HALF/2 : Math.round(HALF*0.49/60)*60, lab = m => `${m}'`;
+  MOMENTS = S.quarters
+    ? [{key:'m22', half:1, el:mid, label:'Na Q1'}, {key:'rust', half:2, el:0, label:'Rust'}, {key:'m67', half:2, el:mid, label:'Na Q3'}]
+    : [{key:'m22', half:1, el:mid, label:lab(mid/60)}, {key:'rust', half:2, el:0, label:'Rust'}, {key:'m67', half:2, el:mid, label:lab(HALFMIN+mid/60)}];
+  document.body.dataset.sport = S.field; document.body.classList.toggle('nokeeper', !S.keeper);
+  document.querySelectorAll('svg.lines').forEach(svg => { if(!svg.dataset.foot) svg.dataset.foot = svg.innerHTML; svg.innerHTML = S.field==='voetbal' ? svg.dataset.foot : FIELDS[S.field]; });
+}
+const FIELDS = {
+  zaal:`<rect x="3" y="3" width="62" height="94"/><line x1="3" y1="50" x2="65" y2="50"/><circle cx="34" cy="50" r="7"/><path d="M18 3 Q18 19 34 19 Q50 19 50 3"/><path d="M18 97 Q18 81 34 81 Q50 81 50 97"/><circle cx="34" cy="50" r=".8" fill="rgba(255,255,255,.75)"/>`,
+  hockey:`<rect x="3" y="3" width="62" height="94"/><line x1="3" y1="50" x2="65" y2="50"/><line x1="3" y1="27" x2="65" y2="27"/><line x1="3" y1="73" x2="65" y2="73"/><path d="M12 3 Q12 25 34 25 Q56 25 56 3"/><path d="M12 97 Q12 75 34 75 Q56 75 56 97"/><path d="M8 3 Q8 30 34 30 Q60 30 60 3" stroke-dasharray="1.5 1.5"/><path d="M8 97 Q8 70 34 70 Q60 70 60 97" stroke-dasharray="1.5 1.5"/>`,
+  handbal:`<rect x="3" y="3" width="62" height="94"/><line x1="3" y1="50" x2="65" y2="50"/><path d="M14 3 Q14 19 34 19 Q54 19 54 3"/><path d="M14 97 Q14 81 34 81 Q54 81 54 97"/><path d="M8 3 Q8 27 34 27 Q60 27 60 3" stroke-dasharray="2 1.5"/><path d="M8 97 Q8 73 34 73 Q60 73 60 97" stroke-dasharray="2 1.5"/><circle cx="34" cy="50" r="3"/>`,
+  basketbal:`<rect x="3" y="3" width="62" height="94"/><line x1="3" y1="50" x2="65" y2="50"/><circle cx="34" cy="50" r="7"/><rect x="25" y="3" width="18" height="20"/><rect x="25" y="77" width="18" height="20"/><circle cx="34" cy="23" r="5"/><circle cx="34" cy="77" r="5"/><path d="M8 3 L8 10 Q8 34 34 34 Q60 34 60 10 L60 3"/><path d="M8 97 L8 90 Q8 66 34 66 Q60 66 60 90 L60 97"/><circle cx="34" cy="7" r="1.4"/><circle cx="34" cy="93" r="1.4"/>`,
+  korfbal:`<rect x="3" y="3" width="62" height="94"/><line x1="3" y1="50" x2="65" y2="50" stroke-width=".8"/><circle cx="34" cy="18" r="1.8"/><circle cx="34" cy="82" r="1.8"/><circle cx="34" cy="18" r="9" stroke-dasharray="1.5 1.5"/><circle cx="34" cy="82" r="9" stroke-dasharray="1.5 1.5"/><text x="5" y="47" font-size="3" fill="rgba(255,255,255,.6)" stroke="none">AANVALSVAK</text><text x="5" y="55.5" font-size="3" fill="rgba(255,255,255,.6)" stroke="none">VERDEDIGINGSVAK</text>`
+};
 const TRAITS = [
   {key:'con', label:'Conditie', icon:'🫁', short:'C', items:[
     ['con_uit','Uithoudingsvermogen'],['con_tempo','Hoog werktempo'],['con_druk','Blijft druk zetten'],
@@ -58,7 +121,7 @@ const TRAITNAME = {}; TRAITS.forEach(g => g.items.forEach(([k,l]) => TRAITNAME[k
 // [rugnummer, naam, positie, 2e positie]
 const POSVERSION = 3;
 
-function rowY(ri, n){ return ri===0 ? 88 : 70 - (ri-1)*(56/Math.max(1,n-2)); }
+function rowY(ri, n){ if(typeof SPORT==='function' && !SPORT().keeper) return n===2 ? (ri===0 ? 76 : 26) : 84 - ri*(66/Math.max(1,n-1)); return ri===0 ? 88 : 70 - (ri-1)*(56/Math.max(1,n-2)); }
 function rowX(j, k, wo){ const w = wo ?? ({1:0,2:36,3:70,4:76,5:80}[k] ?? 80); return k===1 ? 50 : 50 - w/2 + j*(w/(k-1)); }
 
 /* ================= State ================= */
@@ -120,6 +183,10 @@ function seasonTotals(id){
 }
 
 function normalize(){
+  if(!state.policy || typeof state.policy !== 'object') state.policy = {mode:'opkomst', minPct:0};
+  if(!['opkomst','seizoen','gelijk'].includes(state.policy.mode)) state.policy.mode = 'opkomst';
+  if(!SPORTS[state.sport]) state.sport = 'voetbal11';
+  applySport();
   if(!state.kept) state.kept = {};
   if(!Array.isArray(state.swaps)) state.swaps = [];
   if(!Array.isArray(state.fines)) state.fines = [];
@@ -146,7 +213,7 @@ const SECTIONS = {
                 else state.weeks = v || {}; } },
   kept:     { get:()=>state.kept, set:v=>{ state.kept = v; } },
   fines:    { get:()=>state.fines, set:v=>{ state.fines = Array.isArray(v) ? v : []; } },
-  settings: { get:()=>({coach:state.coach, formation:state.formation, posVersion:state.posVersion, swaps:state.swaps, staff:state.staff}),
+  settings: { get:()=>({coach:state.coach, formation:state.formation, posVersion:state.posVersion, swaps:state.swaps, staff:state.staff, policy:state.policy, sport:state.sport, sportlink:state.sportlink}),
               set:v=>{ const {trainer, match, ...rest} = v; Object.assign(state, rest);
                        const w = ensureWeek(THISWEEK); if(match && !Object.keys(w.match).length) w.match = match; } },
 };
@@ -208,6 +275,15 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const att = id => state.att[id] || (state.att[id] = {di:false,do:false});
 const score = id => (att(id).di?1:0) + (att(id).do?1:0);
+/* ---- Speeltijdregels (stap 1): per team in te stellen, de app houdt zich eraan en legt het uit ---- */
+const POLICIES = {
+  opkomst: {name:'Wie traint, speelt', short:'Opkomst telt', desc:'Spelers die beide trainingen waren gaan voor in de basis en krijgen iets meer minuten. Wie niet trainde, speelt niet.', needTraining:true, wAtt:1.15, season:0.25},
+  seizoen: {name:'Eerlijk over het seizoen', short:'Seizoensbalans', desc:'Wie dit seizoen minder speelde, start eerder en krijgt meer minuten. Trainen blijft nodig om mee te doen.', needTraining:true, wAtt:1.05, season:1},
+  gelijk:  {name:'Iedereen evenveel', short:'Gelijke speeltijd', desc:'Iedereen die zondag kan, speelt evenveel, ook zonder training. Over het seizoen trekt de app verschillen recht.', needTraining:false, wAtt:1, season:1}
+};
+const MINPCT = [[0,'Geen minimum'],[50,'Minimaal 50% per wedstrijd'],[75,'Minimaal 75% per wedstrijd']];
+const pol = () => POLICIES[(state.policy||{}).mode] || POLICIES.opkomst;
+const eligible = id => !isOff(id) && (!pol().needTraining || score(id) > 0);
 const byNum = (a,b) => (a.num||99) - (b.num||99);
 const byId = id => state.players.find(p=>p.id===id);
 const has = (p,t) => p.traits.includes(t);
@@ -354,7 +430,7 @@ function renderSheet(){
   $('#shNum').textContent = p.num; $('#shName').textContent = p.name;
   const body = $('#shBody'); const st = body.scrollTop;
   const stNow = Object.fromEntries(fifaStats(p).map(([k,,v])=>[k,v]));
-  body.innerHTML = `<div class="fx-wrap">${fifaCard(p, L || buildLineup(), true)}</div>
+  body.innerHTML = `<div class="sgroup why-g"><h4>⚖️ Waarom speelt ${esc(p.name)} (niet)?</h4>${whyHtml(p.id)}</div><div class="fx-wrap">${fifaCard(p, L || buildLineup(), true)}</div>
     ${(()=>{ const t = seasonTotals(p.id); return `<div class="sgroup"><h4>📅 Trainingen (alle weken)</h4>
       <div class="astats"><div><b style="color:var(--green)">${t.pres}</b><span>aanwezig</span></div><div><b style="color:var(--red)">${t.abs}</b><span>afwezig</span></div>
       <div><b>${t.pct===null?'–':t.pct+'%'}</b><span>opkomst</span></div>
@@ -544,6 +620,7 @@ const ROLE = {
   target: {name:'targetspits', w:{kr_kop:1,kr_afscherm:1,kr_duel:.8,te_afwerk:.6,kr_sprong:.4}},
 };
 function slotTypes(rows){
+  if(SPORT().field !== 'voetbal') return rows.map(([pos,k]) => Array(k).fill(pos==='K' ? 'gk' : pos==='V' ? 'cv' : pos==='M' ? '8' : 'spits'));
   const mRows = rows.map((r,i)=>r[0]==='M'?i:-1).filter(i=>i>=0);
   const aRows = rows.map((r,i)=>r[0]==='A'?i:-1).filter(i=>i>=0);
   const vCount = (rows.find(r=>r[0]==='V')||[0,4])[1];
@@ -584,10 +661,11 @@ function buildLineup(){
   rs = (state.weeks[viewWeek] && state.weeks[viewWeek].seed) || seed;
   const tie = {}; state.players.forEach(p => tie[p.id] = rand());
   const rank = (a,b) => score(b.id)-score(a.id) || tie[a.id]-tie[b.id];
-  let pool = state.players.filter(p => score(p.id)>0 && !isOff(p.id)).sort(rank);
+  let pool = state.players.filter(p => eligible(p.id)).sort(rank);
 
-  let gk = pool.find(p=>p.pos==='K');
-  const gkOop = !gk; if(!gk) gk = pool.find(p=>true);
+  const hasK = SPORT().keeper;
+  let gk = hasK ? pool.find(p=>p.pos==='K') : null;
+  const gkOop = hasK && !gk; if(hasK && !gk) gk = pool.find(p=>true);
   if(gk) pool = pool.filter(p=>p!==gk);
 
   const types = slotTypes(rows);
@@ -605,7 +683,12 @@ function buildLineup(){
       at[best.i] = best.p; open.delete(best.i); left.splice(left.indexOf(best.p),1);
     }
   }
-  for(const tier of [2,1]) fill(pool.filter(p=>score(p.id)===tier && p.pos!=='K'));
+  if(pol().needTraining && state.policy.mode === 'opkomst') for(const tier of [2,1]) fill(pool.filter(p=>score(p.id)===tier && p.pos!=='K'));
+  else {
+    const field = pool.filter(p=>p.pos!=='K'), mins = field.map(p=>seasonMin(p.id)).sort((a,b)=>a-b);
+    const med = mins.length ? mins[Math.floor(mins.length/2)] : 0;
+    fill(field.filter(p=>seasonMin(p.id) < med)); fill(field.filter(p=>!at.includes(p)));
+  }
   fill(pool.filter(p=>!at.includes(p)));          // reservekeepers alleen als er niemand anders is
   // plekken ruilen als dat samen beter past
   for(let round=0, improved=true; improved && round<40; round++){
@@ -628,8 +711,8 @@ function buildLineup(){
   const entries = lines.flatMap(l => l.players.map(e => e ? Object.assign(e,{line:l}) : null)).filter(Boolean);
   // keeper 2e helft staat per week vast: staat hij na opnieuw genereren op de bank, dan komt hij terug in de basis
   const wk = ensureWeek(viewWeek);
-  let fixedGk2 = wk.gk2 ? byId(wk.gk2) : null;
-  if(fixedGk2 && (score(fixedGk2.id)===0 || isOff(fixedGk2.id))) fixedGk2 = null;
+  let fixedGk2 = wk.gk2 && SPORT().keeper ? byId(wk.gk2) : null;
+  if(fixedGk2 && !eligible(fixedGk2.id)) fixedGk2 = null;
   const bi = fixedGk2 ? benchArr.indexOf(fixedGk2) : -1;
   if(bi>=0){
     const cands = entries.filter(e=>e.line.pos!=='K' && score(e.p.id) <= score(fixedGk2.id));
@@ -648,7 +731,7 @@ function buildLineup(){
   }
   const field = entries.filter(e=>e.line.pos!=='K').map(e=>e.p);
   const gk2 = fixedGk2 || gk2Candidates(field)[0] || null;
-  return {lines, gk2, gk2Store: !!gk2 && wk.gk2 !== gk2.id, field, bench: benchArr, swapped: state.swaps.length>0, absent: state.players.filter(p=>score(p.id)===0 || isOff(p.id)).sort(byNum)};
+  return {lines, gk2, gk2Store: !!gk2 && wk.gk2 !== gk2.id, field, bench: benchArr, swapped: state.swaps.length>0, absent: state.players.filter(p=>!eligible(p.id)).sort(byNum)};
 }
 
 /* keuze keeper 2e helft: minste keeperbeurten, dan meeste trainingen; vaste volgorde per week (niet willekeurig) */
@@ -688,9 +771,9 @@ function renderLineup(){
   L = buildLineup();
   if(L.gk2Store){ ensureWeek(viewWeek).gk2 = L.gk2.id; changed('att'); }
   const {lines, gk2, bench, absent} = L;
-  const gk1 = lines[0].players[0]?.p;
+  const gk1 = lines[0].pos==='K' ? lines[0].players[0]?.p : null;
   const present = state.players.length - absent.length;
-  $('#warn').innerHTML = present < 11 ? `<div class="note">Er zijn in week ${weekInfo(viewWeek).nr} maar ${present} spelers beschikbaar — er blijven ${11-present} plek(ken) open.</div>` : '';
+  $('#warn').innerHTML = present < SPORT().n ? `<div class="note">Er zijn in week ${weekInfo(viewWeek).nr} maar ${present} spelers beschikbaar — er blijven ${SPORT().n-present} plek(ken) open.</div>` : '';
 
   const html = [];
   lines.forEach((line, ri) => {
@@ -729,7 +812,7 @@ function renderLineup(){
     <div class="dstats">
       <a href="#aanwezigheid" class="ds" title="Verzamelen${gm.time?' · aftrap '+gm.time:''}"><span>Verzamelen</span><b>${gm.meet||'–'}</b></a>
       <a href="#aanwezigheid" class="ds" title="${absent.filter(p=>isOff(p.id)).length} afgemeld"><span>Spelers</span><b>${avail}<small>/${state.players.length}</small></b></a>
-      <button type="button" class="ds" data-goop="keepers"><span>Keeper 2e</span><b class="tname">${gk2?esc(gk2.name):'–'}</b></button>
+      ${SPORT().keeper ? `<button type="button" class="ds" data-goop="keepers"><span>Keeper 2e</span><b class="tname">${gk2?esc(gk2.name):'–'}</b></button>` : `<div class="ds"><span>Wissels</span><b>${bench.length}</b></div>`}
       <a href="#aanwezigheid" class="ds"><span>Trainers</span><b>${jaN}<small>/${TRAINERS.length}</small></b></a>
     </div></div>`;
   $('#bench').innerHTML = bench.length ? bench.map(p => { const a = att(p.id); return `
@@ -936,7 +1019,7 @@ function renderTactic(){
   if(A.totalTraits === 0){
     out.innerHTML = `<div class="style"><div class="kick">${customTac?`Jouw tactiek · “${esc(customTac.text)}”`:'Nog geen pluspunten'}</div><div class="sname">${customTac?S.name:state.formation+': algemene tactiek'}</div>
       ${customTac?`<p>${S.desc}</p><br>`:''}
-      <p>Vul op de Spelers-pagina de pluspunten en voorkeursvoet in. Dan wordt de tactiek afgestemd op deze 11 spelers.</p></div>
+      <p>Vul op de Spelers-pagina de pluspunten en voorkeursvoet in. Dan wordt de tactiek afgestemd op deze ${SPORT().n} spelers.</p></div>
       <div class="tsec"><h4>Basisafspraken voor ${state.formation}</h4><ul>${(KFORM[state.formation] ? [...KFORM[state.formation].met, ...KFORM[state.formation].zonder] : []).map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
     return;
   }
@@ -1376,7 +1459,7 @@ function shareText(){
   const wi = weekInfo(viewWeek), gm = ensureWeek(viewWeek).game;
   const names = arr => arr.filter(Boolean).map(e => `${e.p.num} ${e.p.name}`).join(', ');
   const byPos = pos => L.lines.filter(l=>l.pos===pos).slice().reverse().flatMap(l=>l.players);
-  const gk1 = L.lines[0].players[0]?.p;
+  const gk1 = L.lines[0].pos==='K' ? L.lines[0].players[0]?.p : null;
   const jaT = TRAINERS.filter(t=>state.match[t]==='ja');
   const off = L.absent.filter(p=>isOff(p.id)), abs = L.absent.filter(p=>!isOff(p.id));
   const out = [];
@@ -1416,7 +1499,7 @@ $('#mdBody').addEventListener('click', async e => {
    Per week: week.live = { formation, slots:[{ri,j,pos,type,side,pid}], gk1, gk2, half, running, acc, t0, h1,
    log:[{p,i,o}], out:{id:'rood'|'blessure'}, plan:[{key,half,el,label,subs:[[uit,in]],st}], done }
    Tijdlijn voor speelminuten = gespeelde seconden (1e helft incl. blessuretijd + 2e helft). */
-const HALF = 2700, MOMENTS = [{key:'m22', half:1, el:1320, label:"22'"}, {key:'rust', half:2, el:0, label:'Rust'}, {key:'m67', half:2, el:1320, label:"67'"}];
+/* HALF, HALFMIN en MOMENTS komen uit de sportmotor (applySport) */
 let liveView = false, liveTick = 0, liveDueBuzz = {};
 const LW = () => ensureWeek(viewWeek);
 const live = () => { const w = state.weeks[viewWeek]; return w && w.live && !w.live.done ? w.live : null; };
@@ -1424,8 +1507,8 @@ function slotVal(p, s){ return posFit(p, s.pos)*10 + slotScore(p, s); }
 function liveEl(lv){ return lv.acc + (lv.running ? (Date.now()-lv.t0)/1000 : 0); }
 function liveCum(lv){ return (lv.half===2 ? (lv.h1||HALF) : 0) + liveEl(lv); }
 function liveClock(lv){
-  const el = liveEl(lv), base = lv.half===2 ? 45 : 0;
-  if(el > HALF){ const extra = Math.floor((el-HALF)/60)+1; return `${base+45}+${extra}`; }
+  const el = liveEl(lv), base = lv.half===2 ? HALFMIN : 0;
+  if(el > HALF){ const extra = Math.floor((el-HALF)/60)+1; return `${base+HALFMIN}+${extra}`; }
   const m = Math.floor(el/60), s = Math.floor(el%60);
   return `${String(base+m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 }
@@ -1436,7 +1519,7 @@ function liveMinutes(lv, id){
 const onFieldIds = lv => lv.slots.filter(s=>s.pid).map(s=>s.pid);
 function liveBench(lv){
   const on = new Set(onFieldIds(lv));
-  return state.players.filter(p => score(p.id)>0 && !isOff(p.id) && !on.has(p.id) && !lv.out[p.id]);
+  return state.players.filter(p => eligible(p.id) && !on.has(p.id) && !lv.out[p.id]);
 }
 function logIn(lv, id){ lv.log.push({p:id, i:Math.round(liveCum(lv)), o:null}); }
 function logOut(lv, id){ const r = [...lv.log].reverse().find(x=>x.p===id && x.o==null); if(r) r.o = Math.round(liveCum(lv)); }
@@ -1452,18 +1535,27 @@ function planLive(lv){
   const doneKeys = new Set(done.map(x=>x.key));
   const future = MOMENTS.filter(m => !doneKeys.has(m.key) && !momentPassed(lv, m));
   const locked = new Set([lv.gk1, lv.gk2].filter(Boolean));
-  const rot = lv.slots.map((s,i)=>({s,i})).filter(x => x.s.ri!==0 && x.s.pid && !locked.has(x.s.pid));
+  const rot = lv.slots.map((s,i)=>({s,i})).filter(x => x.s.pos!=='K' && x.s.pid && !locked.has(x.s.pid));
   const S = rot.length;
   const cur = rot.map(x=>x.s.pid);
   const pool = [...new Set([...cur, ...liveBench(lv).map(p=>p.id)])].filter(id => !locked.has(id));
   if(!future.length || pool.length <= S){ lv.plan = done.concat(future.map(m=>({...m, subs:[], st:'open'}))); return; }
-  const w = id => score(id)===2 ? 1.15 : 1;
+  const P = pol(), GM = 2*HALFMIN;
+  const w = id => score(id)===2 ? P.wAtt : 1;
   const played = Object.fromEntries(pool.map(id => [id, liveMinutes(lv, id)]));
-  const total = S*90 - 0;   // rotatieminuten over de hele wedstrijd
+  const total = S*GM;   // rotatieminuten over de hele wedstrijd
   const sw = pool.reduce((n,id)=>n+w(id),0);
   const target = Object.fromEntries(pool.map(id => [id, total*w(id)/sw]));
-  const nowPos = (lv.half-1)*45 + Math.min(liveEl(lv), HALF)/60;
-  const pos = m => (m.half-1)*45 + m.el/60;
+  // seizoensbalans: wie eerder minder speelde krijgt er nu wat bij (max. een kwart wedstrijd)
+  const seas = Object.fromEntries(pool.map(id => [id, seasonMin(id)])), sAvg = pool.reduce((n,id)=>n+seas[id],0)/Math.max(1,pool.length);
+  pool.forEach(id => { target[id] += Math.max(-GM/4, Math.min(GM/4, (sAvg - seas[id]) * 0.25 * P.season)); });
+  // minimum per wedstrijd (bijv. 50%), daarna terugschalen naar de beschikbare minuten
+  const minM = GM * ((state.policy||{}).minPct||0) / 100;
+  if(minM) pool.forEach(id => { target[id] = Math.max(target[id], Math.min(minM, total/pool.length)); });
+  const tsum = pool.reduce((n,id)=>n+Math.max(0,target[id]),0) || 1;
+  pool.forEach(id => { target[id] = Math.max(0,target[id]) * total / tsum; });
+  const nowPos = (lv.half-1)*HALFMIN + Math.min(liveEl(lv), HALF)/60;
+  const pos = m => (m.half-1)*HALFMIN + m.el/60;
   const proj = {...played};
   let simSlots = rot.map(x => ({...x.s, idx:x.i}));
   // tot het eerste moment spelen de huidige spelers door
@@ -1471,7 +1563,7 @@ function planLive(lv){
   simSlots.forEach(s => proj[s.pid] += firstLen);
   const plans = [];
   future.forEach((m, k) => {
-    const nextPos = k+1 < future.length ? pos(future[k+1]) : 90;
+    const nextPos = k+1 < future.length ? pos(future[k+1]) : 2*HALFMIN;
     const len = Math.max(0, nextPos - pos(m));
     const curSet = new Set(simSlots.map(s=>s.pid));
     // wie al staat krijgt voorrang (minder wissels); per moment maximaal ongeveer de helft van de plekken wisselen
@@ -1512,7 +1604,7 @@ function startLive(){
   const rows = FORMATIONS[state.formation];
   const slots = [];
   L.lines.forEach((l, ri) => l.players.forEach((e, j) => slots.push({ri, j, pos:l.pos, type:e ? e.type : (l.pos==='K'?'gk':'cv'), side:e ? e.side : 'C', pid:e ? e.p.id : null})));
-  const lv = {v:1, formation:state.formation, slots, gk1:L.lines[0].players[0]?.p.id || null, gk2:L.gk2 ? L.gk2.id : null,
+  const lv = {v:1, formation:state.formation, slots, gk1:(L.lines[0].pos==='K' && L.lines[0].players[0]?.p.id) || null, gk2:L.gk2 ? L.gk2.id : null,
     half:1, running:false, acc:0, t0:0, h1:0, log:[], out:{}, plan:[], done:false, w:rows.map(r=>r[2]||null)};
   slots.filter(s=>s.pid).forEach(s => lv.log.push({p:s.pid, i:0, o:null}));
   planLive(lv);
@@ -1528,7 +1620,7 @@ function liveHalftime(){
   const lv = live(); if(!lv || lv.half!==1) return;
   lv.h1 = Math.max(HALF, liveEl(lv)); lv.half = 2; lv.acc = 0; lv.running = false;
   // keeperwissel: keeper 2e helft gaat op doel, keeper 1e helft neemt zijn veldplek
-  const g = lv.slots.find(s=>s.ri===0), f = lv.slots.find(s=>s.pid && s.pid===lv.gk2 && s.ri!==0);
+  const g = lv.slots.find(s=>s.pos==='K'), f = lv.slots.find(s=>s.pid && s.pid===lv.gk2 && s.pos!=='K');
   if(g && f && g.pid===lv.gk1){ f.pid = lv.gk1; g.pid = lv.gk2; }
   planLive(lv); liveSave(); toast('Rust: keepers zijn gewisseld');
 }
@@ -1555,7 +1647,7 @@ function liveSub(outId, inId, why){
   const s = lv.slots.find(x=>x.pid===outId); if(!s) return;
   logOut(lv, outId); s.pid = inId; logIn(lv, inId);
   if(why) lv.out[outId] = why;
-  if(outId===lv.gk1) lv.gk1 = (s.ri===0 && lv.half===1) || why ? inId : lv.gk1;
+  if(outId===lv.gk1) lv.gk1 = (s.pos==='K' && lv.half===1) || why ? inId : lv.gk1;
   if(outId===lv.gk2) lv.gk2 = null;
   planLive(lv); liveSave();
 }
@@ -1565,7 +1657,7 @@ function liveInjury(id){
   const bench = liveBench(lv);
   if(!bench.length){ logOut(lv, id); lv.out[id] = 'blessure'; s.pid = null; planLive(lv); liveSave(); toast(`🤕 ${byId(id).name} eruit, geen wissel meer: verder met 10`); return; }
   const best = bench.sort((a,b)=> slotVal(b,s)-slotVal(a,s) || liveMinutes(lv,a.id)-liveMinutes(lv,b.id))[0];
-  if(id===lv.gk1 && s.ri===0) lv.gk1 = best.id;
+  if(id===lv.gk1 && s.pos==='K') lv.gk1 = best.id;
   liveSub(id, best.id, 'blessure');
   toast(`🤕 ${byId(id).name} eruit, ${best.name} erin`);
 }
@@ -1573,9 +1665,9 @@ function liveRed(id){
   const lv = live(); if(!lv) return;
   const s = lv.slots.find(x=>x.pid===id); if(!s) return;
   logOut(lv, id); lv.out[id] = 'rood'; s.pid = null;
-  if(s.ri===0){   // keeper rood: andere keeper of beste veldspeler op doel
+  if(s.pos==='K'){   // keeper rood: andere keeper of beste veldspeler op doel
     const cand = (lv.half===1 && lv.gk2) ? lv.gk2 : null;
-    const from = lv.slots.find(x=>x.ri!==0 && x.pid && (cand ? x.pid===cand : true));
+    const from = lv.slots.find(x=>x.pos!=='K' && x.pid && (cand ? x.pid===cand : true));
     if(from){ s.pid = from.pid; from.pid = null; }
     lv.gk1 = s.pid; lv.gk2 = null;
   }
@@ -1613,7 +1705,7 @@ function renderLive(){
     const k = rows[s.ri][1], x = rowX(s.j, k, rows[s.ri][2]), y = rowY(s.ri, rows.length);
     if(!s.pid) return `<div class="pl open red" style="left:${x}%;top:${y}%"><div class="shirt">✕</div><div class="nm">${lv.out && Object.values(lv.out).includes('rood') ? '10 man' : 'Leeg'}</div></div>`;
     const p = byId(s.pid), m = Math.floor(liveMinutes(lv, p.id));
-    return `<div class="pl drag ${s.ri===0?'gk':''}" data-pid="${p.id}" style="left:${x}%;top:${y}%"><div class="shirt">${p.num}</div>
+    return `<div class="pl drag ${s.pos==='K'?'gk':''}" data-pid="${p.id}" style="left:${x}%;top:${y}%"><div class="shirt">${p.num}</div>
       <div class="nm">${esc(p.name)}</div><div class="lmin" data-min="${p.id}">${m}'</div></div>`;
   }).join('');
   $('#lPlayers').innerHTML = html;
@@ -1631,7 +1723,8 @@ function renderLive(){
     <div class="ln-h"><b>${next.label==='Rust'?'Wissels in de rust':'Wissels op '+next.label}</b><span>${due ? 'Nu' : minsTo!=null ? 'over '+minsTo+' min' : 'na de rust'}</span></div>
     ${next.subs.length ? `<ul>${next.subs.map(([o,i]) => `<li><span class="in">▲ ${esc(byId(i).name)}</span><span class="out">▼ ${esc(byId(o).name)}</span></li>`).join('')}</ul>` : `<p class="mini" style="margin:6px 0 0">Geen wissel nodig: de speeltijd is al eerlijk verdeeld.</p>`}
     <div class="ln-b">${next.subs.length ? `<button type="button" class="tbtn main live-act" data-lmom="${next.key}">✓ Uitvoeren</button>` : ''}<button type="button" class="tbtn live-act" data-lskip="${next.key}">Overslaan</button></div></div>`;
-  if(due && !liveDueBuzz[next.key]){ liveDueBuzz[next.key] = true; try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){} }
+  if(due && !liveDueBuzz[next.key]){ liveDueBuzz[next.key] = true; liveBeep(2); try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){} }
+  if(!due && minsTo===1 && lv.running && !liveDueBuzz[next.key+'-1']){ liveDueBuzz[next.key+'-1'] = true; liveBeep(1); toast(`Over 1 minuut: wissels${next.label==='Rust'?'':' op '+next.label}`); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} }
 }
 function liveTickFn(){
   const lv = live();
@@ -1656,7 +1749,7 @@ function liveMenu(id){
       <div class="subh" style="margin-top:14px">Wissel: wie komt erin?</div>
       <ul class="list">${opts.length ? opts.map(b => `<li class="row lpick live-act" data-lsub="${id}|${b.id}"><span class="num">${b.num}</span><span class="name">${esc(b.name)}</span><span class="mini" style="margin:0">${Math.floor(liveMinutes(lv,b.id))}'</span><span class="pos ${b.pos}">${POSSHORT[b.pos]}</span></li>`).join('') : '<li class="empty">Geen wissels beschikbaar</li>'}</ul>`;
   } else {
-    const opts = lv.slots.filter(s=>s.pid && s.ri!==0).sort((a,b)=>slotVal(p,b)-slotVal(p,a));
+    const opts = lv.slots.filter(s=>s.pid && s.pos!=='K').sort((a,b)=>slotVal(p,b)-slotVal(p,a));
     $('#mdBody').innerHTML = `<p class="md-p">${m} minuten gespeeld · op de bank</p><div class="subh">Voor wie komt ${esc(p.name)} erin?</div>
       <ul class="list">${opts.map(s => { const o = byId(s.pid); return `<li class="row lpick live-act" data-lsub="${o.id}|${p.id}"><span class="num">${o.num}</span><span class="name">${esc(o.name)}</span><span class="mini" style="margin:0">${Math.floor(liveMinutes(lv,o.id))}'</span><span class="pos ${o.pos}">${ROLE[s.type]?.name.split(' ')[0]||''}</span></li>`; }).join('')}</ul>`;
   }
@@ -1792,12 +1885,12 @@ function renderAvailCard(){
   el.innerHTML = `<div class="avc ${s?'answered '+s:''}">
     <div class="avc-t"><b>${s==='ja' ? 'Je komt zondag' : s==='nee' ? 'Je hebt je afgemeld' : offT ? 'Trainer heeft je afgemeld' : 'Kom je zondag?'}</b><span>${info}</span></div>
     <div class="avc-b"><button type="button" class="tbtn ${s==='ja'?'main':''}" data-av="ja" aria-pressed="${s==='ja'}">✓ Ik kom</button>
-      <button type="button" class="tbtn ${s==='nee'?'no':''}" data-av="nee" aria-pressed="${s==='nee'}">✗ Kan niet</button></div>${mine}</div>`;
+      <button type="button" class="tbtn ${s==='nee'?'no':''}" data-av="nee" aria-pressed="${s==='nee'}">✗ Kan niet</button></div>${mine}<details class="avc-why"><summary>Waarom sta ik (niet) in de basis?</summary>${whyHtml(WW.player_id)}</details></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-av]'); if(!b || WW.role!=='speler') return;
   const v = b.dataset.av, wk = viewWeek;
-  WWAV.set(wk, WW.player_id, v).then(() => toast(v==='ja' ? 'Top, tot zondag!' : 'Afgemeld. Je trainer ziet het direct.'), () => toast('Opslaan lukte niet, probeer opnieuw'));
+  WWAV.set(wk, WW.player_id, v).then(() => { toast(v==='ja' ? 'Top, tot zondag!' : 'Afgemeld. Je trainer krijgt een seintje.'); if(v==='nee' && window.WWPush) WWPush.send('afmelding', {week:wk, player_id:WW.player_id}).catch(()=>{}); }, () => toast('Opslaan lukte niet, probeer opnieuw'));
 });
 applyLock();
 
@@ -1806,9 +1899,14 @@ function openMore(){
   openModal('more', '⋯', 'Meer');
   const lv = typeof live === 'function' && live();
   $('#mdBody').innerHTML = `<div class="morelist">
-    <button type="button" data-more="live"><span class="mi">⏱</span><span><b>${lv ? 'Wedstrijdmodus openen' : 'Wedstrijd starten'}</b><small>Klok, wissels om de 22 minuten en speeltijd per speler</small></span></button>
+    <button type="button" data-more="live"><span class="mi">⏱</span><span><b>${lv ? 'Wedstrijdmodus openen' : 'Wedstrijd starten'}</b><small>Klok, wisselmomenten (${MOMENTS.map(m=>m.label).join(', ')}) en speeltijd per speler</small></span></button>
     <button type="button" data-more="share"><span class="mi">📲</span><span><b>Opstelling delen</b><small>Kopieer als bericht voor de teamapp of WhatsApp</small></span></button>
     <button type="button" data-more="move"><span class="mi">✋</span><span><b>${moveMode ? 'Vrij verplaatsen uitzetten' : 'Spelers vrij neerzetten'}</b><small>Om bewegingen en tactiek uit te leggen</small></span></button>
+    <button type="button" data-more="sport"><span class="mi">${SPORT().icon}</span><span><b>Sport en speelvorm</b><small>Nu: ${esc(SPORT().name)} · ${SPORT().n} spelers · ${SPORT().quarters?'4×'+SPORT().pmin/2:'2×'+SPORT().pmin} min</small></span></button>
+    <button type="button" data-more="policy"><span class="mi">⚖️</span><span><b>Speeltijdregels</b><small>Nu: ${esc(pol().name)}${(state.policy||{}).minPct ? ' · min. '+state.policy.minPct+'%' : ''}</small></span></button>
+    <button type="button" data-more="connect"><span class="mi">🔗</span><span><b>Koppelingen</b><small>Agenda, Sportlink en aanwezigheid uit Spond of Excel</small></span></button>
+    <button type="button" data-more="report"><span class="mi">📊</span><span><b>Seizoensrapport delen</b><small>Opkomst en eerlijke speeltijd, als link voor ouders of bestuur</small></span></button>
+    ${WW.role==='admin' && WW.teams.filter(t=>t.club_id===WW.team.club_id).length ? `<button type="button" data-more="club"><span class="mi">🏛️</span><span><b>Club-overzicht</b><small>Alle teams van ${esc(WW.team.club)} naast elkaar</small></span></button>` : ''}
     <button type="button" data-more="form"><span class="mi">📋</span><span><b>Formatie kiezen</b><small>Nu: ${esc(state.formation)}</small></span></button>
   </div>`;
 }
@@ -1821,6 +1919,9 @@ document.addEventListener('click', e => {
     if(k === 'share') $('#shareBtn').click();
     if(k === 'move') $('#moveBtn').click();
     if(k === 'form') location.hash = '#formatie';
+    if(k === 'policy') openPolicy();
+    if(k === 'sport') openSport();
+    if(window.WWConnect){ if(k === 'connect') WWConnect.openConnect(); if(k === 'report') WWConnect.openReport(); if(k === 'club') WWConnect.openClub(); }
   }, 60);
 });
 function syncToolbar(){
@@ -1839,3 +1940,73 @@ function renderMatchSummary(){
 document.addEventListener('click', e => {
   if(e.target.closest('.dash-match')) setTimeout(() => { const d = document.getElementById('matchCard'); if(d){ d.open = true; d.scrollIntoView({block:'start', behavior:'smooth'}); } }, 120);
 });
+
+/* ---------- Waarom speelt hij (niet)? Uitleg per speler voor trainer en speler ---------- */
+function whyLines(id){
+  const p = byId(id); if(!p) return [];
+  const LL = L || buildLineup(), P = pol(), sc = score(id), out = [];
+  const onField = LL.lines.flatMap(l => l.players.filter(Boolean).map(e => ({...e, pos:l.pos})));
+  const me = onField.find(e => e.p.id === id), isGk2 = LL.gk2 && LL.gk2.id === id;
+  const self = availOf(viewWeek, id), w = ensureWeek(viewWeek);
+  const tr = `${sc} van 2 trainingen deze week`;
+  if(isOff(id)) out.push(['out', self==='nee' ? 'Heeft zich afgemeld voor zondag.' : 'Afgemeld voor zondag door de trainer.']);
+  else if(!eligible(id)) out.push(['out', `Geen training deze week. Bij “${P.name}” telt trainen mee om te spelen.`]);
+  else if(me){
+    out.push(['in', me.pos==='K' ? `Begint in het doel${LL.gk2 ? ' en speelt de 2e helft in het veld.' : '.'}` : `In de basis als ${POSNAME[me.pos].toLowerCase()}${me.oop ? ' (buiten zijn eigen positie, omdat het team daar iemand nodig heeft)' : ''}${isGk2 ? ', en keept de 2e helft' : ''}.`]);
+  } else out.push(['bench', 'Begint als wissel en komt erin bij de geplande wisselmomenten.']);
+  if(eligible(id) || score(id)===0) out.push(['i', tr + (P.needTraining && sc===2 && state.policy.mode==='opkomst' ? ': gaat daardoor voor.' : '.')]);
+  const g = gamesPlayed();
+  if(g){ const m = seasonMin(id), avg = Math.round(state.players.reduce((n,x)=>n+seasonMin(x.id),0)/Math.max(1,state.players.length));
+    out.push(['i', `Dit seizoen ${m}' gespeeld, teamgemiddelde ${avg}'.${m < avg*0.8 && P.season>=1 ? ' Krijgt daarom voorrang op speeltijd.' : ''}`]); }
+  const lv = typeof live==='function' && live();
+  if(lv && lv.plan){ const mom = lv.plan.find(m => m.st==='open' && m.subs.some(x=>x[1]===id)); if(mom) out.push(['i', `Gepland erin bij ${mom.label}.`]); }
+  out.push(['rule', `Regel van het team: ${P.name}${(state.policy||{}).minPct ? `, iedereen minimaal ${state.policy.minPct}% per wedstrijd` : ''}.`]);
+  return out;
+}
+function whyHtml(id){
+  const ic = {in:'✅', out:'🚫', bench:'🔁', i:'•', rule:'⚖️'};
+  return `<ul class="why">${whyLines(id).map(([k,t]) => `<li class="w-${k}"><span>${ic[k]}</span><span>${esc(t)}</span></li>`).join('')}</ul>`;
+}
+
+/* ---------- Speeltijdregels kiezen (trainer) ---------- */
+function openPolicy(){
+  openModal('policy', '⚖️', 'Speeltijdregels');
+  const cur = state.policy || {mode:'opkomst', minPct:0}, ro = isLocked();
+  $('#mdBody').innerHTML = `<p class="mini" style="margin-top:0">Kies hoe jullie team speeltijd verdeelt. De opstelling, het wisselplan en de uitleg aan spelers volgen deze regel.</p>
+    <div class="pol">${Object.entries(POLICIES).map(([k,P]) => `<label class="pol-o ${cur.mode===k?'on':''}"><input type="radio" name="polm" value="${k}" ${cur.mode===k?'checked':''} ${ro?'disabled':''}>
+      <span><b>${P.name}</b><small>${P.desc}</small></span></label>`).join('')}</div>
+    <label class="ac-lbl" for="polMin">Minimum per wedstrijd</label>
+    <select id="polMin" ${ro?'disabled':''}>${MINPCT.map(([v,l]) => `<option value="${v}" ${(cur.minPct||0)==v?'selected':''}>${l}</option>`).join('')}</select>
+    <p class="mini">Bekende regels: de Amerikaanse jeugdbond AYSO laat iedereen minimaal 50% spelen, veel clubs hanteren 75%. De KNVB pleit voor gelijke kansen, maar verplicht het niet.</p>`;
+}
+document.addEventListener('change', e => {
+  if(modalKind !== 'policy' || isLocked()) return;
+  if(e.target.name === 'polm'){ state.policy = {...(state.policy||{}), mode:e.target.value}; }
+  else if(e.target.id === 'polMin'){ state.policy = {...(state.policy||{}), minPct:+e.target.value}; }
+  else return;
+  changed('settings'); animateNext = true; rerender(); openPolicy(); toast('Speeltijdregel opgeslagen');
+});
+
+/* ---------- Sport en speelvorm kiezen (trainer) ---------- */
+function openSport(){
+  openModal('sport', SPORT().icon, 'Sport en speelvorm');
+  const ro = isLocked() || !!live();
+  $('#mdBody').innerHTML = `<p class="mini" style="margin-top:0">Wisselwerk werkt voor elke teamsport. Kies je sport: aantal spelers, speelduur, wisselmomenten, formaties en het veld passen zich aan.${live() ? ' <b>Er loopt nu een wedstrijd; wissel van sport na afloop.</b>' : ''}</p>
+    <div class="sgrid">${Object.entries(SPORTS).map(([k,S]) => `<button type="button" class="scard ${state.sport===k?'on':''}" data-sport="${k}" ${ro?'disabled':''}>
+      <span class="si">${S.icon}</span><b>${S.name}</b><small>${S.sub} · ${S.quarters ? '4×'+(S.pmin/2) : '2×'+S.pmin} min${S.keeper?'':' · geen keeper'}</small></button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.scard'); if(!b || modalKind !== 'sport' || isLocked() || live()) return;
+  const k = b.dataset.sport; if(k === state.sport) return;
+  state.sport = k; state.formation = SPORTS[k].def; state.swaps = []; applySport();
+  changed('settings'); animateNext = true; rerender(); renderFormations(); openSport(); toast(`${SPORTS[k].name} gekozen`);
+});
+
+/* Pieptoon bij wisselmomenten (werkt ook als het scherm aan blijft langs de lijn) */
+let beepCtx = null;
+function liveBeep(n){
+  try{ beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)();
+    for(let i=0;i<n;i++){ const o = beepCtx.createOscillator(), g = beepCtx.createGain(), t = beepCtx.currentTime + i*0.28;
+      o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.2);
+      o.connect(g).connect(beepCtx.destination); o.start(t); o.stop(t+0.22); } }catch(e){}
+}

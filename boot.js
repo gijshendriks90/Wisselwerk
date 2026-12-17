@@ -196,6 +196,7 @@ function startApp(t){
   s.src = 'app.js?v=' + encodeURIComponent(CFG.version);
   s.onload = () => { document.body.classList.remove('gated'); WWAV.start();
     const w = document.createElement('script'); w.src = 'welcome.js?v=' + encodeURIComponent(CFG.version); document.body.appendChild(w);
+    const c = document.createElement('script'); c.src = 'connect.js?v=' + encodeURIComponent(CFG.version); document.body.appendChild(c);
     if(WW.viaCode && lsGet('ww-has-pw', '') !== '1' && lsGet('ww-tour:' + WW.email, '') === '1') setTimeout(() => { try { toast('Tip: stel een wachtwoord in via het rondje rechtsboven'); } catch(e) {} }, 1500); };
   s.onerror = () => showOffline();
   document.body.appendChild(s);
@@ -377,7 +378,8 @@ function renderAccount(){
   h += `<div class="subh">App</div>
       ${WW.canEdit ? `<form id="acMe" class="ac-inline" novalidate><input id="acMeN" maxlength="40" autocomplete="given-name" value="${escH(WW.myName && WW.myName.toLowerCase() !== WW.email.split('@')[0] ? WW.myName : '')}" placeholder="Je naam (bijv. Gijs)"><button class="btn ghost" type="submit">Opslaan</button></form>` : ''}
       <label class="ac-check"><input type="checkbox" id="acHome" ${lsGet('ww-home-off', '') === '1' ? '' : 'checked'}> Beginscherm tonen bij openen</label>
-      <div class="ac-two"><button type="button" class="btn ghost" id="acView">Weergave</button><button type="button" class="btn ghost" id="acTour">Rondleiding</button></div>`;
+      <div class="ac-two"><button type="button" class="btn ghost" id="acView">Weergave</button><button type="button" class="btn ghost" id="acTour">Rondleiding</button></div>
+      <div id="acPushBox" style="margin-top:8px"></div>`;
   h += `<div class="subh">Wachtwoord</div>
       <p class="mini" style="margin-top:0">Met een wachtwoord log je direct in, ook in de app op je beginscherm. Zonder mail.</p>
       <form id="acPw" class="ac-form" novalidate>
@@ -388,6 +390,7 @@ function renderAccount(){
       </form>`;
   h += `<button type="button" class="btn ghost ac-out" id="acOut">Uitloggen</button>`;
   $g('#mdBody').innerHTML = h;
+  if(window.WWPushRow) WWPushRow().then(r => { const b = $g('#acPushBox'); if(b) b.innerHTML = r.html; });
   syncPidVis();
 }
 function syncPidVis(){ const r = $g('#acRole'), p = $g('#acPid'); if(r && p) p.hidden = r.value !== 'speler'; }

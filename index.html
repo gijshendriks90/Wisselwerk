@@ -921,6 +921,35 @@
   .ct-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
   .ct-h{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}.ct-h small{color:var(--muted);margin-left:auto;font-size:12px}
   .ct-k{display:flex;flex-direction:column;font-size:12px;color:var(--muted)}.ct-k b{font-size:17px;color:var(--text)}.ct-k b.bad{color:#e0533d}
+
+  /* v2.5: Apple wit — strak, wit, hairlines, blauw accent, zachte schaduwen (bovenop het lichte thema) */
+  body.apple{--bg:#f5f5f7;--panel:#ffffff;--panel2:#f2f2f7;--line:#e5e5ea;--text:#1d1d1f;--muted:#6e6e73;--accent:#0071e3;--accent-ink:#ffffff;--green:#30a14e;--red:#ff3b30;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+  body.apple h1,body.apple h2,body.apple h3,body.apple .title h1,body.apple .wk b,body.apple .wt b{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;letter-spacing:-.02em;text-transform:none}
+  body.apple header{background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+  body.apple nav.bottom{background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid rgba(0,0,0,.08)}
+  body.apple nav.bottom a{border-color:transparent;color:#86868b}
+  body.apple nav.bottom a.active{background:transparent;color:var(--accent);border-color:transparent}
+  body.apple .card,body.apple .dash-match,body.apple .matchcard,body.apple .trow,body.apple .scard,body.apple .pol-o,body.apple .ct-row,body.apple .push-ask,body.apple .sgroup{background:#fff;border:0;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.05)}
+  body.apple .dash-match{background:#fff}
+  body.apple .scard.on,body.apple .pol-o.on{box-shadow:0 0 0 2px var(--accent),0 6px 24px rgba(0,113,227,.12);background:#fff}
+  body.apple .title .kicker,body.apple .dk{color:var(--muted);letter-spacing:.02em}
+  body.apple .chip,body.apple .sync{background:#fff;border-color:var(--line);color:var(--muted)}
+  body.apple .btn,body.apple button.primary,body.apple #genBtn{border-radius:980px;font-weight:600;box-shadow:none}
+  body.apple .btn.ghost,body.apple .ghost{background:rgba(0,113,227,.08);color:var(--accent);border-color:transparent}
+  body.apple .tg.on{background:var(--accent);color:#fff}
+  body.apple input,body.apple select,body.apple textarea{background:#fff;border:1px solid #d2d2d7;border-radius:12px;color:var(--text)}
+  body.apple input:focus,body.apple select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+  body.apple .pot{background:#fff;border:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.05)}
+  body.apple .pot b,body.apple .pot small{color:var(--text)}
+  body.apple .note,body.apple .rule{background:#fff8e6;border:0;border-radius:14px;color:#7a5a00}
+  body.apple .modal,body.apple .md{background:#fff;border-radius:22px 22px 0 0}
+  body.apple .fair,body.apple .why li.w-rule{color:var(--muted)}
+  body.apple .undobar{background:#1d1d1f;border-color:#1d1d1f;border-radius:14px}
+  body.apple .kchip.next{color:var(--accent);border-color:var(--accent)}
+  body.apple .pc-num{filter:none}
+  body.apple .opbar i,body.apple .bar i{background:var(--accent)}
+  body.apple .ct-k b,body.apple .why b{color:var(--text)}
 </style>
 </head>
 <body class="gated">

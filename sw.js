@@ -1,7 +1,7 @@
 /* Wisselwerk service worker: de app werkt ook zonder internet (bijv. langs de lijn).
    Eigen bestanden: eerst netwerk (altijd de nieuwste versie), anders uit de cache.
    Lettertypes: uit de cache. Supabase-verkeer gaat er altijd langs. */
-const CACHE = 'ww-2.4.0';
+const CACHE = 'ww-2.5.0';
 const SHELL = ['./', 'index.html', 'app.js', 'boot.js', 'config.js', 'welcome.js', 'connect.js', 'report.html', 'report.js', 'vendor/supabase.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

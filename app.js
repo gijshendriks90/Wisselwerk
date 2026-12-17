@@ -1325,15 +1325,17 @@ const VIEW_OPTS = [
   {k:'shirts', icon:'👕', t:'Shirts op het veld', d:'Shirts in de clubkleuren in plaats van rondjes'},
   {k:'realpitch', icon:'🌱', t:'Realistisch veld', d:'Gras met maaibanen en schaduw'},
   {k:'light', icon:'☀️', t:'Licht thema', d:'Beter leesbaar buiten in de zon'},
+  {k:'apple', icon:'', t:'Apple wit', d:'Strak wit ontwerp met blauwe accenten, om te testen'},
 ];
 let view = {}; try{ view = JSON.parse(localStorage.getItem('ui-view')||'{}') || {}; }catch(e){ view = {}; }
 function applyView(){ VIEW_OPTS.forEach(o => document.body.classList.toggle(o.k, !!view[o.k]));
-  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = view.light ? '#f4f7f3' : '#0c1f15'; }
+  document.body.classList.toggle('light', !!(view.light || view.apple));   // Apple wit bouwt op het lichte thema
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = view.apple ? '#f5f5f7' : view.light ? '#f4f7f3' : '#0c1f15'; }
 applyView();
 function renderSettings(){
   openModal('settings','⚙️','Weergave');
   $('#mdBody').innerHTML = `<p class="md-p" style="margin-bottom:6px">Deze keuzes gelden alleen op dit apparaat.</p>
-    ${VIEW_OPTS.map(o => `<label class="sw"><span class="sw-i">${o.icon}</span><span class="sw-t"><b>${o.t}</b><span>${o.d}</span></span>
+    ${VIEW_OPTS.map(o => `<label class="sw"><span class="sw-i">${o.icon || '◐'}</span><span class="sw-t"><b>${o.t}</b><span>${o.d}</span></span>
       <input type="checkbox" data-view="${o.k}" ${view[o.k]?'checked':''}><span class="sw-s" aria-hidden="true"></span></label>`).join('')}
     <div class="subh" style="margin-top:18px">📲 App op je beginscherm</div>
     <div class="howto"><b>iPhone (Safari)</b><span>Open de link in Safari → tik op het deelicoon <b>⬆︎</b> → <b>Zet op beginscherm</b>.</span></div>
